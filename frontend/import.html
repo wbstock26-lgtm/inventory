@@ -1082,8 +1082,7 @@ function updateUnitPrice(i) {
   val = Math.round(val * 100) / 100;
   inp.value = val.toFixed(2);
   parsedItems[i].unitPrice = val;
-  parsedItems[i].total = parsedItems[i].qty * val;
-  document.getElementById('total-' + i).textContent = '$' + parsedItems[i].total.toFixed(2);
+  // 단가 변경 시 합계 고정 — total은 원본 발주 금액 유지
   updateSummary();
   saveDraft();
 }
