@@ -913,7 +913,7 @@ function parseConnect(text) {
   const lines = text.split('\n');
   for (const raw of lines) {
     // Pattern: optional "CAN/BMC/etc", 6-digit SKU, ordered, shipped, CS, description, ...price series
-    const m = raw.match(/(?:CAN|BMC|OMC|KEG)?\s*(\d{6})\s+(\d+)\s+(\d+)\s+CS\s+(.+?)\s{2,}(\d+)\s+\d+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)\s*$/);
+    const m = raw.match(/(?:CAN|BMC|OMC|KEG)?\s*(\d{4,6})\s+(\d+)\s+(\d+)\s+CS\s+(.+?)\s{2,}(\d+)\s+\d+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)\s*$/);
     if (!m) continue;
     const [, sku, ordered, shipped, desc, , total] = m;
     const qty = parseInt(shipped);
