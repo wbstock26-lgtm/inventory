@@ -693,6 +693,13 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 const API_BASE = '';
 const bc = new BroadcastChannel('inventory-update');
 
+function fetchWithTimeout(url, options = {}, ms = 30000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...options, signal: ctrl.signal })
+    .finally(() => clearTimeout(tid));
+}
+
 let INVENTORY = [];  // GET /api/products 에서 로드
 
 async function loadInventory() {
@@ -1278,12 +1285,11 @@ async function doImport(active) {
       })
     };
 
-    const res = await fetch(`${API_BASE}/api/orders`, {
+    const res = await fetchWithTimeout(`${API_BASE}/api/orders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(orderData),
-      signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
-    });
+    }, 30000);
 
     if (!res.ok) {
       let detail = `주문 생성 실패 (${res.status})`;
@@ -1295,10 +1301,9 @@ async function doImport(active) {
     const orderId = order.order_id ?? order.id;
 
     // 2. 입고 처리
-    const rcvRes = await fetch(`${API_BASE}/api/orders/${orderId}/receive`, {
+    const rcvRes = await fetchWithTimeout(`${API_BASE}/api/orders/${orderId}/receive`, {
       method: 'POST',
-      signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
-    });
+    }, 30000);
 
     if (!rcvRes.ok) {
       let detail = `입고 처리 실패 (${rcvRes.status})`;
@@ -1334,7 +1339,8 @@ async function doImport(active) {
     }
 
   } catch (err) {
-    showToast('❌ ' + err.message, 'error');
+    const msg = err.name === 'AbortError' ? '요청 시간 초과 (30초). 서버 상태를 확인하세요.' : err.message;
+    showToast('❌ ' + msg, 'error');
     btn.disabled = false;
     btn.textContent = '✅ 입고 확인';
   }
