@@ -1059,8 +1059,7 @@ function updateQty(i) {
   const inp = document.getElementById('qty-' + i);
   const qty = Math.max(0, parseInt(inp.value) || 0);
   parsedItems[i].qty = qty;
-  parsedItems[i].total = qty * parsedItems[i].unitPrice;
-  document.getElementById('total-' + i).textContent = '$' + parsedItems[i].total.toFixed(2);
+  // 수량 변경 시 단가·합계 고정 — total은 원본 발주 금액 유지
   updateSummary();
 }
 
