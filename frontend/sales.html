@@ -1315,7 +1315,9 @@ function renderDailyTable() {
                 <td style="text-align:center;cursor:pointer" id="hqty-${mv.id}"
                     onclick="event.stopPropagation();editHistoryQty(${mv.id},${mv.quantity},'${date}')"
                     title="클릭하여 수량 수정">${mv.quantity}</td>
-                <td style="text-align:right;font-family:'IBM Plex Mono',monospace">$${(mv.unit_cost||0).toFixed(2)}</td>
+                <td style="text-align:right;font-family:'IBM Plex Mono',monospace;cursor:pointer" id="hprice-${mv.id}"
+                    onclick="event.stopPropagation();editHistoryPrice(${mv.id},${mv.unit_cost||0},'${date}')"
+                    title="클릭하여 단가 수정">$${(mv.unit_cost||0).toFixed(2)}</td>
                 <td style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:600" id="hamt-${mv.id}">$${(mv.quantity*(mv.unit_cost||0)).toFixed(2)}</td>
                 <td style="text-align:center;padding:4px 6px">
                   <button onclick="event.stopPropagation();deleteHistoryItem(${mv.id},'${date}')"
@@ -1452,6 +1454,58 @@ async function editHistoryQty(movId, currentQty, date) {
       showToast('수량 수정됨', 'success');
       await loadSalesHistory();
       // 같은 날짜 상세 행 다시 열기
+      const detailRow = document.getElementById(`hdetail-${date}`);
+      if (detailRow) {
+        detailRow.style.display = '';
+        _setArrow(date, '▼');
+        const headerRow = document.getElementById(`hrow-${date}`);
+        if (headerRow) headerRow.classList.add('open');
+        activeDetailDate = date;
+      }
+    } catch(e) {
+      cell.textContent = orig;
+      showToast('수정 실패: ' + e.message, 'error');
+    }
+  };
+
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') save();
+    if (e.key === 'Escape') cell.textContent = orig;
+  });
+  inp.addEventListener('blur', () => { if (cell.querySelector('input')) cell.textContent = orig; });
+}
+
+async function editHistoryPrice(movId, currentPrice, date) {
+  const cell = document.getElementById(`hprice-${movId}`);
+  if (!cell || cell.querySelector('input')) return;
+
+  const orig = cell.textContent;
+  cell.innerHTML = `<input type="number" min="0" step="0.01" value="${currentPrice.toFixed(2)}"
+    style="width:70px;text-align:right;border:1px solid var(--accent);border-radius:4px;padding:1px 4px;font-size:12px;font-family:'IBM Plex Mono',monospace"
+    onclick="event.stopPropagation()"
+    onkeydown="event.stopPropagation()">`;
+  const inp = cell.querySelector('input');
+  inp.focus(); inp.select();
+
+  const save = async () => {
+    const price = parseFloat(inp.value);
+    if (isNaN(price) || price < 0) { cell.textContent = orig; return; }
+    if (Math.abs(price - currentPrice) < 0.001) { cell.textContent = orig; return; }
+    try {
+      const r = await fetch(`${API_BASE}/api/stock/movements/${movId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unit_cost: price }),
+      });
+      if (!r.ok) throw new Error(await r.text());
+      cell.textContent = `$${price.toFixed(2)}`;
+      // 소계 업데이트
+      const amtCell = document.getElementById(`hamt-${movId}`);
+      const qtyCell = document.getElementById(`hqty-${movId}`);
+      const qty = parseInt(qtyCell?.textContent) || 0;
+      if (amtCell) amtCell.textContent = `$${(qty * price).toFixed(2)}`;
+      showToast('단가 수정됨', 'success');
+      await loadSalesHistory();
       const detailRow = document.getElementById(`hdetail-${date}`);
       if (detailRow) {
         detailRow.style.display = '';
