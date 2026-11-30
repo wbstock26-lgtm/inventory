@@ -579,6 +579,7 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
     </div>
     <div class="summary-text" id="summaryText"></div>
     <button class="btn btn-secondary" onclick="resetForm()">↩ 취소</button>
+    <button class="btn btn-secondary" id="addRowBtn" style="display:none" onclick="addManualRow()">➕ 행 추가</button>
     <button class="btn btn-primary" id="importBtn" onclick="confirmImport()">✅ 입고 확인</button>
   </div>
 </div>
@@ -1035,6 +1036,7 @@ function renderResult(result) {
 
   document.getElementById('successPanel').classList.remove('show');
   document.getElementById('importBtn').style.display = '';
+  document.getElementById('addRowBtn').style.display = '';
   document.getElementById('resultCard').classList.add('show');
   updateSummary();
 }
@@ -1062,6 +1064,10 @@ function updateQty(i) {
   const inp = document.getElementById('qty-' + i);
   const qty = Math.max(0, parseInt(inp.value) || 0);
   parsedItems[i].qty = qty;
+  if (parsedItems[i].manualRow) {
+    parsedItems[i].total = qty * (parsedItems[i].unitPrice || 0);
+    document.getElementById('total-' + i).textContent = '$' + parsedItems[i].total.toFixed(2);
+  }
   // 수량 변경 시 단가·합계 고정 — total은 원본 발주 금액 유지
   updateSummary();
 }
@@ -1085,6 +1091,10 @@ function updateUnitPrice(i) {
   val = Math.round(val * 100) / 100;
   inp.value = val.toFixed(2);
   parsedItems[i].unitPrice = val;
+  if (parsedItems[i].manualRow) {
+    parsedItems[i].total = parsedItems[i].qty * val;
+    document.getElementById('total-' + i).textContent = '$' + parsedItems[i].total.toFixed(2);
+  }
   // 단가 변경 시 합계 고정 — total은 원본 발주 금액 유지
   updateSummary();
   saveDraft();
@@ -1097,10 +1107,65 @@ function updateUnitPerCase(i) {
   parsedItems[i].unit_per_case = val;
   const qty = parsedItems[i].qty;
   const cell = document.getElementById('qty-cell-' + i);
-  if (cell) {
+  if (cell && !parsedItems[i].manualRow) {
     cell.innerHTML = `${qty}${val > 1 ? `<span style="font-size:10px;color:var(--fg2);display:block">×${val}=${qty*val}</span>` : ''}`;
   }
   saveDraft();
+}
+
+function addManualRow() {
+  const i = parsedItems.length;
+  parsedItems.push({
+    sku: '', upc: '', desc: '', qty: 1, unitPrice: 0, total: 0,
+    unit_per_case: 1, include: true, manualRow: true,
+  });
+
+  const tbody = document.getElementById('itemsTbody');
+  const tr = document.createElement('tr');
+  tr.id = `row-${i}`;
+  const sup = currentMeta.supplier || '';
+  const cls = (typeof supClass !== 'undefined' && supClass[sup]) ? supClass[sup] : '';
+  tr.innerHTML = `
+    <td style="width:28px;text-align:center">
+      <input type="checkbox" checked id="chk-${i}" onchange="toggleRow(${i})" style="cursor:pointer;width:14px;height:14px">
+    </td>
+    <td class="mono" style="color:var(--fg2);min-width:70px">
+      <input class="edit-input mono" id="sku-${i}" value=""
+        placeholder="SKU" onchange="updateSku(${i})" style="width:72px">
+    </td>
+    <td class="mono" style="font-size:11px;color:var(--fg3)">
+      <input class="edit-input mono" value=""
+        placeholder="UPC" oninput="parsedItems[${i}].upc=this.value.trim()" style="width:100px">
+    </td>
+    <td style="min-width:160px">
+      <input class="edit-input" id="desc-${i}" value=""
+        placeholder="제품명" onchange="updateDesc(${i})" style="font-weight:500">
+    </td>
+    <td id="badge-${i}"><span class="match-badge match-none" style="font-size:11px">➕ 직접 입력</span></td>
+    <td><span class="sup-tag ${cls}">${sup}</span></td>
+    <td style="text-align:center">
+      <input type="number" class="edit-inp detail-qty-inp" id="upc-${i}" value="1"
+        min="1" placeholder="1" title="케이스당 단위 수" oninput="updateUnitPerCase(${i})" style="width:50px">
+    </td>
+    <td style="text-align:right">
+      <input class="price-edit-input" id="price-${i}" value="0.00"
+        placeholder="0.00" onchange="updateUnitPrice(${i})">
+    </td>
+    <td style="text-align:center;font-variant-numeric:tabular-nums;font-weight:600" id="qty-cell-${i}">
+      <input type="number" class="edit-inp" id="qty-${i}" value="1" min="0"
+        style="width:50px;text-align:center" oninput="updateQty(${i})">
+    </td>
+    <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600" id="total-${i}">
+      $0.00
+    </td>
+    <td>
+      <button class="skip-btn" id="skip-${i}" onclick="toggleRow(${i})">제외</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+  updateSummary();
+  saveDraft();
+  document.getElementById(`sku-${i}`).focus();
 }
 
 function updateSummary() {
