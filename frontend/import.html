@@ -1427,9 +1427,12 @@ async function showOrderDetail(orderId) {
 function markChanged(i, field) {
   const qtyInp   = document.getElementById(`dqty-${i}`);
   const priceInp = document.getElementById(`dprice-${i}`);
-  const qty   = parseFloat(qtyInp.value) || 0;
-  const price = parseFloat(priceInp.value) || 0;
-  document.getElementById(`dtotal-${i}`).textContent = `$${(qty * price).toFixed(2)}`;
+  // 단가가 바뀔 때만 합계 재계산; 수량 변경 시 단가·합계 고정
+  if (field === 'price') {
+    const qty   = parseFloat(qtyInp.value) || 0;
+    const price = parseFloat(priceInp.value) || 0;
+    document.getElementById(`dtotal-${i}`).textContent = `$${(qty * price).toFixed(2)}`;
+  }
   if (field === 'qty')   qtyInp.classList.add('changed');
   if (field === 'price') priceInp.classList.add('changed');
   document.getElementById('saveIndicator').style.display = 'none';
