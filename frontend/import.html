@@ -1272,13 +1272,14 @@ async function doImport(active) {
       delivery_date: currentMeta.delivery || null,
       items: finalActive.map(item => {
         const match = matchProduct(item);
+        const upc = item.unit_per_case || 1;
         return {
           supplier_sku: item.sku,
           barcode:      item.upc || (match.product?.barcode) || '',
           name:         item.desc,
-          qty_ordered:  item.qty * (item.unit_per_case || 1),
-          qty_received: item.qty * (item.unit_per_case || 1),
-          unit_price:   item.unitPrice
+          qty_ordered:  item.qty * upc,
+          qty_received: item.qty * upc,
+          unit_price:   Math.round(item.unitPrice / upc * 10000) / 10000
         };
       })
     };
