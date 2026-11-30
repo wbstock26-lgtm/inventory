@@ -255,6 +255,43 @@ def update_order_item(order_id: int, item_id: int, body: schemas.OrderItemUpdate
     return {"ok": True, "item_id": item_id, "qty_received": new_qty, "unit_price": new_price}
 
 
+@router.post("/{order_id}/receive-additional")
+def receive_additional(order_id: int, body: schemas.AdditionalReceiveBody, db: Session = Depends(get_db)):
+    """추가 입고 — 이미 처리된 발주의 누락/부족 항목 추가 입고"""
+    order = db.query(models.Order).filter(models.Order.id == order_id).first()
+    if not order:
+        raise HTTPException(404, "주문을 찾을 수 없습니다")
+
+    received_count = 0
+    for item_receive in body.items:
+        if item_receive.additional_qty <= 0:
+            continue
+        item = db.query(models.OrderItem).filter(
+            models.OrderItem.id == item_receive.item_id,
+            models.OrderItem.order_id == order_id,
+        ).first()
+        if not item or not item.product_id:
+            continue
+        current = get_current_stock(db, item.product_id)
+        movement = models.StockMovement(
+            product_id=item.product_id,
+            type="in",
+            quantity=item_receive.additional_qty,
+            stock_before=current,
+            stock_after=current + item_receive.additional_qty,
+            unit_cost=item.unit_price,
+            supplier=order.supplier,
+            order_no=order.order_no,
+            note=f"추가 입고 #{order.order_no}",
+        )
+        db.add(movement)
+        item.qty_received += item_receive.additional_qty
+        received_count += 1
+
+    db.commit()
+    return {"received_count": received_count}
+
+
 @router.delete("/{order_id}", status_code=204)
 def delete_order(order_id: int, db: Session = Depends(get_db)):
     """발주 삭제 — 입고완료 상태이면 재고이동(stock_movements)도 함께 롤백"""

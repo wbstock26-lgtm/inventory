@@ -195,6 +195,14 @@ class OrderItemUpdate(BaseModel):
     product_id:   Optional[int]   = None
 
 
+class AdditionalReceiveItem(BaseModel):
+    item_id:        int
+    additional_qty: int
+
+class AdditionalReceiveBody(BaseModel):
+    items: List[AdditionalReceiveItem]
+
+
 class OrderOut(BaseModel):
     id:            int
     supplier:      str

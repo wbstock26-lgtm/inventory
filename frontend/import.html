@@ -656,6 +656,7 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
               <th style="text-align:center">수량 ✏️</th>
               <th style="text-align:right">단가 ✏️</th>
               <th style="text-align:right">합계</th>
+              <th style="text-align:center;display:none" id="addColHeader">추가 입고</th>
             </tr>
           </thead>
           <tbody id="detailTbody"></tbody>
@@ -669,6 +670,8 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
       </div>
       <button class="btn" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red)" onclick="deleteOrder()">🗑 발주 삭제</button>
       <button class="btn btn-secondary" onclick="closeDetail()">닫기</button>
+      <button class="btn btn-secondary" id="additionalBtn" onclick="toggleAdditionalMode()">➕ 추가 입고</button>
+      <button class="btn btn-primary" id="additionalSaveBtn" style="display:none;background:var(--green);color:#fff;border:none" onclick="doAdditionalReceive()">📦 추가 입고 처리</button>
       <button class="btn btn-primary" id="detailSaveBtn" onclick="saveDetailChanges()">💾 변경사항 저장</button>
     </div>
   </div>
@@ -1420,6 +1423,11 @@ async function showOrderDetail(orderId) {
         <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600" id="dtotal-${i}">
           $${(item.qty_ordered * item.unit_price).toFixed(2)}
         </td>
+        <td class="add-qty-col" style="text-align:center;display:none">
+          ${item.product_id
+            ? `<input type="number" class="edit-inp detail-qty-inp" id="dadd-${i}" min="0" value="0" style="width:60px" placeholder="0">`
+            : `<span style="color:var(--fg3);font-size:11px" title="제품 미등록">—</span>`}
+        </td>
       </tr>
     `).join('');
 
@@ -1561,6 +1569,62 @@ function closeDetail(e) {
   document.getElementById('detailOverlay').classList.remove('show');
   currentOrderId = null;
   detailItems = [];
+  if (additionalMode) toggleAdditionalMode();
+}
+
+let additionalMode = false;
+
+function toggleAdditionalMode() {
+  additionalMode = !additionalMode;
+  const show = additionalMode ? '' : 'none';
+  document.getElementById('addColHeader').style.display    = additionalMode ? '' : 'none';
+  document.getElementById('additionalSaveBtn').style.display = show;
+  document.getElementById('additionalBtn').textContent      = additionalMode ? '✕ 취소' : '➕ 추가 입고';
+  document.querySelectorAll('.add-qty-col').forEach(td => td.style.display = show);
+  if (additionalMode) {
+    detailItems.forEach((_, i) => {
+      const inp = document.getElementById(`dadd-${i}`);
+      if (inp) inp.value = '0';
+    });
+  }
+}
+
+async function doAdditionalReceive() {
+  const items = [];
+  for (let i = 0; i < detailItems.length; i++) {
+    const inp = document.getElementById(`dadd-${i}`);
+    if (!inp) continue;
+    const qty = parseInt(inp.value) || 0;
+    if (qty > 0) items.push({ item_id: detailItems[i].id, additional_qty: qty });
+  }
+  if (!items.length) { showToast('추가 수량을 입력하세요', 'error'); return; }
+
+  const btn = document.getElementById('additionalSaveBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 처리 중…';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/orders/${currentOrderId}/receive-additional`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || res.status);
+    }
+    const result = await res.json();
+    showToast(`✅ ${result.received_count}개 항목 추가 입고 완료`, 'success');
+    new BroadcastChannel('inventory-update').postMessage('stock-updated');
+    toggleAdditionalMode();
+    renderHistory();
+    showOrderDetail(currentOrderId);
+  } catch (err) {
+    showToast('❌ ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📦 추가 입고 처리';
+  }
 }
 
 /* ═══════════════════════════════════
