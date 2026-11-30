@@ -1378,6 +1378,7 @@ async function renderHistory() {
 ══════════════════════════════════ */
 let currentOrderId = null;
 let detailItems = [];
+let additionalMode = false;
 
 async function showOrderDetail(orderId) {
   currentOrderId = orderId;
@@ -1571,8 +1572,6 @@ function closeDetail(e) {
   detailItems = [];
   if (additionalMode) toggleAdditionalMode();
 }
-
-let additionalMode = false;
 
 function toggleAdditionalMode() {
   additionalMode = !additionalMode;
