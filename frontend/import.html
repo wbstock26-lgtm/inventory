@@ -1080,7 +1080,8 @@ function addDept04Row() {
         list="dept04NameList" onchange="autofillDept04ByName(${id})">
     </td>
     <td style="text-align:center">
-      <input type="number" class="edit-inp detail-qty-inp" id="d04upc-${id}" value="1" min="1" style="width:50px" oninput="updateDept04Row(${id})">
+      <input type="number" class="edit-inp detail-qty-inp" id="d04upc-${id}" value="1" min="1" style="width:50px" oninput="updateDept04Row(${id})"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addDept04Row();}">
     </td>
     <td style="text-align:right">
       <input class="price-edit-input" id="d04price-${id}" value="0.00" placeholder="0.00" oninput="updateDept04Row(${id})">
