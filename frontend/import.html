@@ -551,6 +551,7 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
       </thead>
       <tbody id="dept04Tbody"></tbody>
     </table>
+    <datalist id="dept04NameList"></datalist>
   </div>
   <div class="result-footer">
     <div class="summary-text" id="dept04Summary"></div>
@@ -1021,6 +1022,9 @@ function openDept04() {
   document.getElementById('dept04Tbody').innerHTML = '';
   const today = new Date().toISOString().slice(0,10).replace(/-/g,'');
   document.getElementById('dept04OrderNo').value = `D04-${today}`;
+  // datalist 채우기
+  const dl = document.getElementById('dept04NameList');
+  if (dl) dl.innerHTML = INVENTORY.map(p => `<option value="${p.name.replace(/"/g,'&quot;')}">`).join('');
   addDept04Row();
 }
 
@@ -1046,6 +1050,20 @@ function autofillDept04Row(id) {
   if (nameEl) nameEl.focus();
 }
 
+function autofillDept04ByName(id) {
+  const name = document.getElementById(`d04name-${id}`)?.value.trim();
+  if (!name) return;
+  const found = INVENTORY.find(p => p.name === name);
+  if (!found) return;
+  const bcEl    = document.getElementById(`d04barcode-${id}`);
+  const priceEl = document.getElementById(`d04price-${id}`);
+  if (bcEl    && !bcEl.value)              bcEl.value    = found.barcode || '';
+  if (priceEl && priceEl.value === '0.00' && found.cost) {
+    priceEl.value = found.cost.toFixed(2);
+    updateDept04Row(id);
+  }
+}
+
 function addDept04Row() {
   const id = _dept04RowId++;
   const tbody = document.getElementById('dept04Tbody');
@@ -1054,10 +1072,12 @@ function addDept04Row() {
   tr.innerHTML = `
     <td class="mono" style="min-width:100px">
       <input class="edit-input mono" id="d04barcode-${id}" placeholder="바코드" style="width:110px" inputmode="numeric"
-        oninput="autofillDept04Row(${id})">
+        oninput="autofillDept04Row(${id})"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addDept04Row();}">
     </td>
     <td style="min-width:220px">
-      <input class="edit-input" id="d04name-${id}" placeholder="제품명" style="font-weight:500;width:100%">
+      <input class="edit-input" id="d04name-${id}" placeholder="제품명" style="font-weight:500;width:100%"
+        list="dept04NameList" onchange="autofillDept04ByName(${id})">
     </td>
     <td style="text-align:center">
       <input type="number" class="edit-inp detail-qty-inp" id="d04upc-${id}" value="1" min="1" style="width:50px" oninput="updateDept04Row(${id})">
