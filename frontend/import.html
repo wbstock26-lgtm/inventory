@@ -540,7 +540,7 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
     <table>
       <thead>
         <tr>
-          <th>SKU / Item#</th>
+          <th>바코드 (UPC)</th>
           <th style="min-width:200px">제품명</th>
           <th style="text-align:center">단위/CS</th>
           <th style="text-align:right">단가 (CS)</th>
@@ -1036,8 +1036,8 @@ function addDept04Row() {
   const tr = document.createElement('tr');
   tr.id = `d04row-${id}`;
   tr.innerHTML = `
-    <td class="mono" style="min-width:80px">
-      <input class="edit-input mono" id="d04sku-${id}" placeholder="SKU" style="width:80px">
+    <td class="mono" style="min-width:100px">
+      <input class="edit-input mono" id="d04barcode-${id}" placeholder="바코드" style="width:110px" inputmode="numeric">
     </td>
     <td style="min-width:220px">
       <input class="edit-input" id="d04name-${id}" placeholder="제품명" style="font-weight:500;width:100%">
@@ -1057,7 +1057,7 @@ function addDept04Row() {
     </td>
   `;
   tbody.appendChild(tr);
-  document.getElementById(`d04name-${id}`).focus();
+  document.getElementById(`d04barcode-${id}`).focus();
   updateDept04Summary();
 }
 
@@ -1089,13 +1089,13 @@ function processDept04() {
   const items = [];
   for (const tr of tbody.querySelectorAll('tr')) {
     const id    = tr.id.replace('d04row-', '');
-    const sku   = document.getElementById(`d04sku-${id}`)?.value.trim()      || '';
-    const name  = document.getElementById(`d04name-${id}`)?.value.trim()     || '';
-    const upc   = parseInt(document.getElementById(`d04upc-${id}`)?.value)   || 1;
-    const price = parseFloat(document.getElementById(`d04price-${id}`)?.value) || 0;
-    const qty   = parseInt(document.getElementById(`d04qty-${id}`)?.value)   || 0;
+    const barcode = document.getElementById(`d04barcode-${id}`)?.value.trim().replace(/\D/g,'') || '';
+    const name    = document.getElementById(`d04name-${id}`)?.value.trim()     || '';
+    const upc     = parseInt(document.getElementById(`d04upc-${id}`)?.value)   || 1;
+    const price   = parseFloat(document.getElementById(`d04price-${id}`)?.value) || 0;
+    const qty     = parseInt(document.getElementById(`d04qty-${id}`)?.value)   || 0;
     if (!name || qty <= 0) continue;
-    items.push({ sku, upc: '', desc: name, qty, unitPrice: price, total: qty * price, unit_per_case: upc, include: true });
+    items.push({ sku: '', upc: barcode, desc: name, qty, unitPrice: price, total: qty * price, unit_per_case: upc, include: true });
   }
   if (!items.length) { showToast('품목을 1개 이상 입력하세요', 'error'); return; }
   const today = new Date().toISOString().slice(0,10);
