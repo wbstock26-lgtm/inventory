@@ -1030,6 +1030,22 @@ function closeDept04() {
   document.getElementById('dept04Tbody').innerHTML = '';
 }
 
+function autofillDept04Row(id) {
+  const bc = document.getElementById(`d04barcode-${id}`)?.value.trim().replace(/\D/g,'') || '';
+  if (bc.length < 8) return;
+  const found = INVENTORY.find(p => p.barcode === bc);
+  if (!found) return;
+  const nameEl  = document.getElementById(`d04name-${id}`);
+  const priceEl = document.getElementById(`d04price-${id}`);
+  if (nameEl  && !nameEl.value)  nameEl.value  = found.name;
+  if (priceEl && priceEl.value === '0.00') {
+    const cost = found.cost || 0;
+    priceEl.value = cost.toFixed(2);
+    updateDept04Row(id);
+  }
+  if (nameEl) nameEl.focus();
+}
+
 function addDept04Row() {
   const id = _dept04RowId++;
   const tbody = document.getElementById('dept04Tbody');
@@ -1037,7 +1053,8 @@ function addDept04Row() {
   tr.id = `d04row-${id}`;
   tr.innerHTML = `
     <td class="mono" style="min-width:100px">
-      <input class="edit-input mono" id="d04barcode-${id}" placeholder="바코드" style="width:110px" inputmode="numeric">
+      <input class="edit-input mono" id="d04barcode-${id}" placeholder="바코드" style="width:110px" inputmode="numeric"
+        oninput="autofillDept04Row(${id})">
     </td>
     <td style="min-width:220px">
       <input class="edit-input" id="d04name-${id}" placeholder="제품명" style="font-weight:500;width:100%">
