@@ -177,9 +177,10 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
   display: inline-block; padding: 2px 7px; border-radius: 999px;
   font-size: 11px; font-weight: 700; border: 1px solid;
 }
-.sup-connect { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
-.sup-bdl     { background: var(--orange-bg); color: var(--orange); border-color: var(--orange); }
-.sup-sleeman { background: var(--green-bg);  color: var(--green);  border-color: var(--green); }
+.sup-connect  { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+.sup-bdl      { background: var(--orange-bg); color: var(--orange); border-color: var(--orange); }
+.sup-sleeman  { background: var(--green-bg);  color: var(--green);  border-color: var(--green); }
+.sup-dept04   { background: var(--purple-bg); color: var(--purple); border-color: var(--purple); }
 
 /* ── Skip toggle ── */
 .skip-row { opacity: .4; }
@@ -517,6 +518,44 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
     <span class="supplier-badge badge-connect">🔵 Connect (PDF)</span>
     <span class="supplier-badge badge-bdl">🟠 BDL (PDF)</span>
     <span class="supplier-badge badge-sleeman">🟢 Sleeman (TXT)</span>
+  </div>
+  <div style="margin-top:12px">
+    <button class="btn btn-secondary" style="border-color:var(--purple);color:var(--purple)" onclick="event.stopPropagation();openDept04()">🟣 DEPT 04 직접 입력</button>
+  </div>
+</div>
+
+<!-- DEPT 04 manual entry -->
+<div class="result-card" id="dept04Card" style="display:none">
+  <div class="result-header">
+    <h2>🟣 DEPT 04 직접 입력</h2>
+    <div class="result-meta">
+      <div class="meta-item">
+        <span>주문번호:</span>
+        <input id="dept04OrderNo" class="edit-input mono" placeholder="D04-YYYYMMDD" style="width:140px;font-weight:700">
+      </div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU / Item#</th>
+          <th style="min-width:200px">제품명</th>
+          <th style="text-align:center">단위/CS</th>
+          <th style="text-align:right">단가 (CS)</th>
+          <th style="text-align:center">수량 (CS)</th>
+          <th style="text-align:right">합계</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="dept04Tbody"></tbody>
+    </table>
+  </div>
+  <div class="result-footer">
+    <div class="summary-text" id="dept04Summary"></div>
+    <button class="btn btn-secondary" onclick="closeDept04()">↩ 취소</button>
+    <button class="btn btn-secondary" onclick="addDept04Row()">➕ 행 추가</button>
+    <button class="btn btn-primary" onclick="processDept04()">✅ 입고 확인</button>
   </div>
 </div>
 
@@ -971,6 +1010,101 @@ function parseSleeman(text) {
   return { meta, items };
 }
 
+/* ── DEPT 04 manual entry ── */
+let _dept04RowId = 0;
+
+function openDept04() {
+  document.getElementById('dropZone').style.display = 'none';
+  document.getElementById('dept04Card').style.display = 'block';
+  _dept04RowId = 0;
+  document.getElementById('dept04Tbody').innerHTML = '';
+  const today = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  document.getElementById('dept04OrderNo').value = `D04-${today}`;
+  addDept04Row();
+}
+
+function closeDept04() {
+  document.getElementById('dropZone').style.display = '';
+  document.getElementById('dept04Card').style.display = 'none';
+  document.getElementById('dept04Tbody').innerHTML = '';
+}
+
+function addDept04Row() {
+  const id = _dept04RowId++;
+  const tbody = document.getElementById('dept04Tbody');
+  const tr = document.createElement('tr');
+  tr.id = `d04row-${id}`;
+  tr.innerHTML = `
+    <td class="mono" style="min-width:80px">
+      <input class="edit-input mono" id="d04sku-${id}" placeholder="SKU" style="width:80px">
+    </td>
+    <td style="min-width:220px">
+      <input class="edit-input" id="d04name-${id}" placeholder="제품명" style="font-weight:500;width:100%">
+    </td>
+    <td style="text-align:center">
+      <input type="number" class="edit-inp detail-qty-inp" id="d04upc-${id}" value="1" min="1" style="width:50px" oninput="updateDept04Row(${id})">
+    </td>
+    <td style="text-align:right">
+      <input class="price-edit-input" id="d04price-${id}" value="0.00" placeholder="0.00" oninput="updateDept04Row(${id})">
+    </td>
+    <td style="text-align:center">
+      <input type="number" class="edit-inp" id="d04qty-${id}" value="1" min="0" style="width:50px" oninput="updateDept04Row(${id})">
+    </td>
+    <td style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums" id="d04total-${id}">$0.00</td>
+    <td>
+      <button class="skip-btn" onclick="document.getElementById('d04row-${id}').remove();updateDept04Summary()">✕</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+  document.getElementById(`d04name-${id}`).focus();
+  updateDept04Summary();
+}
+
+function updateDept04Row(id) {
+  const qty   = parseInt(document.getElementById(`d04qty-${id}`)?.value)   || 0;
+  const price = parseFloat(document.getElementById(`d04price-${id}`)?.value) || 0;
+  const el = document.getElementById(`d04total-${id}`);
+  if (el) el.textContent = `$${(qty * price).toFixed(2)}`;
+  updateDept04Summary();
+}
+
+function updateDept04Summary() {
+  const tbody = document.getElementById('dept04Tbody');
+  let totalQty = 0, totalAmt = 0, count = 0;
+  for (const tr of tbody.querySelectorAll('tr')) {
+    const id = tr.id.replace('d04row-', '');
+    const qty   = parseInt(document.getElementById(`d04qty-${id}`)?.value)   || 0;
+    const price = parseFloat(document.getElementById(`d04price-${id}`)?.value) || 0;
+    totalQty += qty; totalAmt += qty * price; count++;
+  }
+  document.getElementById('dept04Summary').innerHTML =
+    `총 <strong>${count}개</strong> 품목 · <strong>${totalQty} CS</strong> · 금액 <strong>$${totalAmt.toFixed(2)}</strong>`;
+}
+
+function processDept04() {
+  const orderNo = document.getElementById('dept04OrderNo').value.trim()
+    || `D04-${new Date().toISOString().slice(0,10).replace(/-/g,'')}`;
+  const tbody = document.getElementById('dept04Tbody');
+  const items = [];
+  for (const tr of tbody.querySelectorAll('tr')) {
+    const id    = tr.id.replace('d04row-', '');
+    const sku   = document.getElementById(`d04sku-${id}`)?.value.trim()      || '';
+    const name  = document.getElementById(`d04name-${id}`)?.value.trim()     || '';
+    const upc   = parseInt(document.getElementById(`d04upc-${id}`)?.value)   || 1;
+    const price = parseFloat(document.getElementById(`d04price-${id}`)?.value) || 0;
+    const qty   = parseInt(document.getElementById(`d04qty-${id}`)?.value)   || 0;
+    if (!name || qty <= 0) continue;
+    items.push({ sku, upc: '', desc: name, qty, unitPrice: price, total: qty * price, unit_per_case: upc, include: true });
+  }
+  if (!items.length) { showToast('품목을 1개 이상 입력하세요', 'error'); return; }
+  const today = new Date().toISOString().slice(0,10);
+  parsedItems = items;
+  currentMeta = { supplier: 'DEPT 04', orderNo, orderDate: today, delivery: today };
+  closeDept04();
+  renderResult({ meta: currentMeta, items: parsedItems });
+  saveDraft();
+}
+
 function cleanDesc(d) {
   return d.replace(/\s{2,}/g, ' ').trim().split(' ').map(w =>
     /\d/.test(w) ? w : (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
@@ -984,8 +1118,8 @@ function renderResult(result) {
   const { meta, items } = result;
 
   // Supplier styling
-  const supClass = { Connect: 'sup-connect', BDL: 'sup-bdl', Sleeman: 'sup-sleeman' };
-  const supColor = { Connect: 'var(--accent)', BDL: 'var(--orange)', Sleeman: 'var(--green)' };
+  const supClass = { Connect: 'sup-connect', BDL: 'sup-bdl', Sleeman: 'sup-sleeman', 'DEPT 04': 'sup-dept04' };
+  const supColor = { Connect: 'var(--accent)', BDL: 'var(--orange)', Sleeman: 'var(--green)', 'DEPT 04': 'var(--purple)' };
 
   document.getElementById('resultTitle').textContent = `📋 ${meta.supplier} 발주서 파싱 결과`;
   document.getElementById('metaSupplier').textContent = meta.supplier;
