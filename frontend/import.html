@@ -1088,7 +1088,8 @@ function addDept04Row() {
         onkeydown="if(event.key==='Enter'){event.preventDefault();addDept04Row();}">
     </td>
     <td style="text-align:center">
-      <input type="number" class="edit-inp" id="d04qty-${id}" value="1" min="0" style="width:50px" oninput="updateDept04Row(${id})">
+      <input type="number" class="edit-inp" id="d04qty-${id}" value="1" min="0" style="width:50px" oninput="updateDept04Row(${id})"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addDept04Row();}">
     </td>
     <td style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums" id="d04total-${id}">$0.00</td>
     <td>
