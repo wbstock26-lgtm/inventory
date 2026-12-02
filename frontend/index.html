@@ -1435,12 +1435,36 @@ function showMonthPurchase(year, month) {
   document.getElementById('modalTitle').textContent = `${year}년 ${month}월 매입 상세 (공급사별)`;
   document.getElementById('modalCnt').textContent = totalCnt + '개';
   document.getElementById('modalAmt').textContent = '$' + totalAmt.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  // 공급사별 제품 목록 저장 (드릴다운용)
+  const groupedItems = {};
+  allMovements.forEach(m => {
+    if (m.type !== 'in') return;
+    const d = new Date(m.created_at);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    if (key !== monthStr) return;
+    const sup = m.supplier || '기타';
+    if (!groupedItems[sup]) groupedItems[sup] = {};
+    const name = m.product_name || `#${m.product_id}`;
+    if (!groupedItems[sup][name]) groupedItems[sup][name] = { qty: 0, amt: 0 };
+    groupedItems[sup][name].qty += m.quantity;
+    groupedItems[sup][name].amt += m.quantity * (m.unit_cost || costMap[m.product_id] || 0);
+  });
+
   document.getElementById('modalBody').innerHTML = rows.length
-    ? rows.map(([sup, r]) => `<tr>
-        <td style="font-weight:600">${sup}</td>
-        <td>${r.qty}</td>
-        <td>$${r.amt.toFixed(2)}</td>
-      </tr>`).join('')
+    ? rows.map(([sup, r], idx) => {
+        const items = groupedItems[sup] || {};
+        const detailRows = Object.entries(items).sort((a,b) => b[1].qty - a[1].qty)
+          .map(([n, v]) => `<tr class="sup-detail-${idx}" style="display:none;background:var(--surface2)">
+            <td style="padding-left:28px;color:var(--fg2);font-size:12px">↳ ${n}</td>
+            <td style="color:var(--fg2);font-size:12px">${v.qty}</td>
+            <td style="color:var(--fg2);font-size:12px">$${v.amt.toFixed(2)}</td>
+          </tr>`).join('');
+        return `<tr style="cursor:pointer" onclick="document.querySelectorAll('.sup-detail-${idx}').forEach(r=>r.style.display=r.style.display==='none'?'':'none')">
+          <td style="font-weight:600">${sup} <span style="font-size:11px;color:var(--fg3)">▸</span></td>
+          <td>${r.qty}</td>
+          <td>$${r.amt.toFixed(2)}</td>
+        </tr>${detailRows}`;
+      }).join('')
     : '<tr><td colspan="3" style="text-align:center;color:var(--fg3);padding:20px">매입 내역 없음</td></tr>';
 
   document.getElementById('monthModal').classList.add('open');
