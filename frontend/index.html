@@ -463,11 +463,21 @@ function localYM(dateStr) {
 }
 
 // 발주의 실제 월 — delivery_date > order_date > created_at 순 우선
+// Handles: "2026/11/25", "2026-11-25", "01-Dec-2026", "30-NOV-26"
+const _monMap = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 function orderYM(o) {
   const raw = o.delivery_date || o.order_date || o.created_at || '';
-  const d = new Date(raw.replace(/\//g, '-'));
-  if (isNaN(d.getTime())) return localYM(o.created_at);
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  // "YYYY/MM/DD" or "YYYY-MM-DD" — parse directly, no Date object (avoids timezone issues)
+  const isoM = raw.match(/^(\d{4})[-\/](\d{1,2})[-\/]\d/);
+  if (isoM) return `${isoM[1]}-${isoM[2].padStart(2,'0')}`;
+  // "DD-Mon-YYYY" or "DD-MON-YY" formats (e.g. "01-Dec-2026", "30-NOV-26")
+  const dmonM = raw.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
+  if (dmonM) {
+    const mon = _monMap[dmonM[2].toLowerCase()];
+    const yr  = dmonM[3].length === 2 ? 2000 + parseInt(dmonM[3]) : parseInt(dmonM[3]);
+    if (mon) return `${yr}-${String(mon).padStart(2,'0')}`;
+  }
+  return localYM(o.created_at);
 }
 
 const BLUE   = '#5b7ec5';
