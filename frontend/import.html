@@ -1074,7 +1074,7 @@ function addDept04Row() {
     <td class="mono" style="min-width:100px">
       <input class="edit-input mono" id="d04barcode-${id}" placeholder="바코드" style="width:110px" inputmode="numeric"
         oninput="autofillDept04Row(${id})"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();addDept04Row();}">
+        onkeydown="if(event.key==='Enter'){event.preventDefault();const nm=document.getElementById('d04name-'+${id});if(nm&&nm.value){nm.focus();}else{addDept04Row();}}">
     </td>
     <td style="min-width:220px">
       <input class="edit-input" id="d04name-${id}" placeholder="제품명" style="font-weight:500;width:100%"
