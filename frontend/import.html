@@ -526,7 +526,8 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
 </div>
 
 <!-- DEPT 04 manual entry -->
-<div class="result-card" id="dept04Card" style="display:none">
+<div class="result-card" id="dept04Card" style="display:none"
+  onkeydown="if(event.key==='Enter'&&event.ctrlKey){event.preventDefault();processDept04();}">
   <div class="result-header">
     <h2>🟣 DEPT 04 직접 입력</h2>
     <div class="result-meta">
@@ -557,7 +558,7 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
     <div class="summary-text" id="dept04Summary"></div>
     <button class="btn btn-secondary" onclick="closeDept04()">↩ 취소</button>
     <button class="btn btn-secondary" onclick="addDept04Row()">➕ 행 추가</button>
-    <button class="btn btn-primary" onclick="processDept04()">✅ 입고 확인</button>
+    <button class="btn btn-primary" onclick="processDept04()" title="Ctrl+Enter">✅ 입고 확인</button>
   </div>
 </div>
 
