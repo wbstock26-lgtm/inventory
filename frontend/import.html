@@ -1656,7 +1656,7 @@ async function showOrderDetail(orderId) {
         </td>
         <td style="font-weight:500;max-width:200px">${item.name}</td>
         <td style="text-align:center">
-          <input type="number" class="edit-inp detail-qty-inp" id="dqty-${i}" value="${item.qty_ordered}" min="0"
+          <input type="number" class="edit-inp detail-qty-inp" id="dqty-${i}" value="${item.qty_received}" min="0"
             title="수량 수정 가능" oninput="markChanged(${i},'qty')">
         </td>
         <td style="text-align:right">
@@ -1664,7 +1664,7 @@ async function showOrderDetail(orderId) {
             oninput="markChanged(${i},'price')">
         </td>
         <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600" id="dtotal-${i}">
-          $${(item.qty_ordered * item.unit_price).toFixed(2)}
+          $${(item.qty_received * item.unit_price).toFixed(2)}
         </td>
         <td class="add-qty-col" style="text-align:center;display:none">
           ${item.product_id
