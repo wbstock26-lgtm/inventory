@@ -1418,6 +1418,7 @@ function showMonthPurchase(year, month) {
   const grouped = {};
   allMovements.forEach(m => {
     if (m.type !== 'in') return;
+    if (m.note && m.note.includes('초기재고')) return;
     const d = new Date(m.created_at);
     const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
     if (key !== monthStr) return;
@@ -1439,6 +1440,7 @@ function showMonthPurchase(year, month) {
   const groupedItems = {};
   allMovements.forEach(m => {
     if (m.type !== 'in') return;
+    if (m.note && m.note.includes('초기재고')) return;
     const d = new Date(m.created_at);
     const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
     if (key !== monthStr) return;
