@@ -556,9 +556,9 @@ tbody td { padding: 9px 12px; vertical-align: middle; }
   </div>
   <div class="result-footer">
     <div class="summary-text" id="dept04Summary"></div>
-    <button class="btn btn-secondary" onclick="closeDept04()">↩ 취소</button>
-    <button class="btn btn-secondary" onclick="addDept04Row()">➕ 행 추가</button>
-    <button class="btn btn-primary" onclick="processDept04()" title="Ctrl+Enter">✅ 입고 확인</button>
+    <button class="btn btn-secondary" tabindex="-1" onclick="closeDept04()">↩ 취소</button>
+    <button class="btn btn-secondary" tabindex="-1" onclick="addDept04Row()">➕ 행 추가</button>
+    <button class="btn btn-primary" tabindex="-1" onclick="processDept04()" title="Ctrl+Enter">✅ 입고 확인</button>
   </div>
 </div>
 
@@ -1095,7 +1095,7 @@ function addDept04Row() {
     </td>
     <td style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums" id="d04total-${id}">$0.00</td>
     <td>
-      <button class="skip-btn" onclick="document.getElementById('d04row-${id}').remove();updateDept04Summary()">✕</button>
+      <button class="skip-btn" tabindex="-1" onclick="document.getElementById('d04row-${id}').remove();updateDept04Summary()">✕</button>
     </td>
   `;
   tbody.appendChild(tr);
