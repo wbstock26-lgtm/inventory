@@ -356,6 +356,9 @@ tbody tr:hover td { background: var(--bg); }
       </div>
     </div>
 
+    <!-- Month selector -->
+    <div id="monthTabBar" style="background:var(--surface);border-bottom:1px solid var(--border);padding:7px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"></div>
+
     <div class="content">
       <!-- Row 1: 판매·입고 순위 3개 차트 -->
       <div class="row2">
@@ -449,6 +452,8 @@ tbody tr:hover td { background: var(--bg); }
 const API = '';
 let allProducts = [], allMovements = [], allOrders = [], filteredProducts = [];
 let yearSalesChart, monthInChart, monthOutChart, monthlySalesChart, monthlyPurchaseChart, annualChart, dailySalesChart;
+const _nowInit = new Date();
+let selectedMonth = `${_nowInit.getFullYear()}-${String(_nowInit.getMonth()+1).padStart(2,'0')}`;
 
 // UTC 날짜 문자열 → 로컬 타임 기준 'YYYY-MM' 반환
 function localYM(dateStr) {
@@ -491,6 +496,7 @@ function applyFilter() {
 function renderAll() {
   renderKpi();
   renderYearSalesChart();
+  renderMonthTabs();
   renderMonthInChart();
   renderMonthOutChart();
   renderMonthlyCharts();
@@ -678,8 +684,7 @@ function renderYearSalesChart() {
 
 // ── 이번 달 입고 순위 ─────────────────────────────────
 function renderMonthInChart() {
-  const now = new Date();
-  const monthStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthStr = selectedMonth;
   const map = {};
   allMovements.forEach(m => {
     if (m.type !== 'in') return;
@@ -725,8 +730,7 @@ function renderMonthInChart() {
 
 // ── 이번 달 판매 순위 ─────────────────────────────────
 function renderMonthOutChart() {
-  const now = new Date();
-  const monthStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthStr = selectedMonth;
   const map = {};
   allMovements.forEach(m => {
     if (m.type !== 'out') return;
@@ -888,9 +892,9 @@ function renderMonthlyCharts() {
   const priceMap = {};
   allProducts.forEach(p => { priceMap[p.id] = p.price || 0; });
 
-  const now = new Date();
-  const curKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  const label  = `${now.getFullYear()}년 ${now.getMonth()+1}월`;
+  const curKey = selectedMonth;
+  const [_sy, _sm] = selectedMonth.split('-');
+  const label  = `${_sy}년 ${+_sm}월`;
 
   let salesAmt = 0, salesCnt = 0, purchAmt = 0, purchCnt = 0;
   allMovements.forEach(m => {
@@ -993,12 +997,11 @@ function renderDailySalesChart() {
   const priceMap = {};
   allProducts.forEach(p => { priceMap[p.id] = p.price || 0; });
 
-  const now = new Date();
-  const year  = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const monthStr    = `${year}-${String(month).padStart(2,'0')}`;
+  const [year, month] = selectedMonth.split('-').map(Number);
+  const monthStr = selectedMonth;
   const daysInMonth = new Date(year, month, 0).getDate();
-  const today       = now.getDate();
+  const _nowD = new Date();
+  const today = (year === _nowD.getFullYear() && month === _nowD.getMonth()+1) ? _nowD.getDate() : -1;
 
   const dailyRev = new Array(daysInMonth).fill(0);
 
@@ -1470,6 +1473,40 @@ function showMonthPurchase(year, month) {
     : '<tr><td colspan="3" style="text-align:center;color:var(--fg3);padding:20px">매입 내역 없음</td></tr>';
 
   document.getElementById('monthModal').classList.add('open');
+}
+
+function renderMonthTabs() {
+  const tabs = document.getElementById('monthTabBar');
+  if (!tabs) return;
+  const now = new Date();
+  const curKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const months = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    months.push({ key, label: `${d.getMonth()+1}월`, year: d.getFullYear(), isCurrent: key === curKey });
+  }
+  const curYear = now.getFullYear();
+  tabs.innerHTML = months.map(({key, label, year, isCurrent}) => {
+    const sel = key === selectedMonth;
+    return `<button onclick="selectMonth('${key}')" style="
+      padding:4px 12px;border-radius:16px;border:1px solid ${sel ? 'var(--accent)' : 'var(--border)'};
+      font-size:12px;font-weight:${isCurrent?'700':'500'};cursor:pointer;white-space:nowrap;flex-shrink:0;
+      background:${sel ? 'var(--accent)' : 'var(--surface)'};
+      color:${sel ? '#fff' : isCurrent ? 'var(--fg)' : 'var(--fg2)'};
+    ">${year !== curYear ? year+'년 ' : ''}${label}</button>`;
+  }).join('');
+  const selBtn = [...tabs.querySelectorAll('button')].find(b => b.style.background.includes('var(--accent)'));
+  if (selBtn) selBtn.scrollIntoView({block:'nearest', inline:'center'});
+}
+
+function selectMonth(m) {
+  selectedMonth = m;
+  renderMonthTabs();
+  renderMonthInChart();
+  renderMonthOutChart();
+  renderMonthlyCharts();
+  renderDailySalesChart();
 }
 
 function closeModal() {
