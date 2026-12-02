@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<title>재고 대시보드</title>
+﻿<!DOCTYPE html>
+<title>ìž¬ê³  ëŒ€ì‹œë³´ë“œ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="/auth.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
@@ -31,7 +31,7 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 
-/* ── Top bar ── */
+/* â”€â”€ Top bar â”€â”€ */
 .topbar {
   background: var(--surface); border-bottom: 1px solid var(--border);
   display: flex; align-items: center; padding: 0 20px;
@@ -52,7 +52,7 @@ a { color: inherit; text-decoration: none; }
 .refresh-btn:hover { background: var(--bg); }
 .last-updated { font-size: 11px; color: var(--fg3); }
 
-/* ── Layout ── */
+/* â”€â”€ Layout â”€â”€ */
 .layout { display: flex; min-height: calc(100vh - 50px); }
 
 /* Sidebar */
@@ -224,13 +224,13 @@ tbody tr:hover td { background: var(--bg); }
 <!-- Supplier order popup -->
 <div class="sup-popup" id="supPopup">
   <div class="sup-popup-head">
-    <span class="sup-popup-title" id="supPopupTitle">—</span>
-    <button class="sup-popup-close" onclick="closeSupPopup()">✕</button>
+    <span class="sup-popup-title" id="supPopupTitle">â€”</span>
+    <button class="sup-popup-close" onclick="closeSupPopup()">âœ•</button>
   </div>
   <div class="sup-popup-body">
     <table class="modal-table" style="font-size:12px">
       <thead><tr>
-        <th>날짜</th><th>발주번호</th><th style="text-align:right">금액</th>
+        <th>ë‚ ì§œ</th><th>ë°œì£¼ë²ˆí˜¸</th><th style="text-align:right">ê¸ˆì•¡</th>
       </tr></thead>
       <tbody id="supPopupBody"></tbody>
     </table>
@@ -241,22 +241,22 @@ tbody tr:hover td { background: var(--bg); }
 <div class="modal-overlay" id="monthModal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
     <div class="modal-head">
-      <span class="modal-title" id="modalTitle">—</span>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <span class="modal-title" id="modalTitle">â€”</span>
+      <button class="modal-close" onclick="closeModal()">âœ•</button>
     </div>
     <div class="modal-body">
       <div class="modal-summary" id="modalSummary">
-        <div>수량 <b id="modalCnt">—</b></div>
-        <div>금액 <b id="modalAmt">—</b></div>
+        <div>ìˆ˜ëŸ‰ <b id="modalCnt">â€”</b></div>
+        <div>ê¸ˆì•¡ <b id="modalAmt">â€”</b></div>
       </div>
       <div id="modalEditBar" style="display:none;margin-bottom:8px">
         <button id="btnDeleteDay" style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--red);color:var(--red);background:transparent;cursor:pointer"
-          onclick="deleteDaySales()">이 날 전체 삭제</button>
+          onclick="deleteDaySales()">ì´ ë‚  ì „ì²´ ì‚­ì œ</button>
         <span id="modalEditNote" style="font-size:11px;color:var(--fg3);margin-left:8px"></span>
       </div>
       <table class="modal-table" id="modalTable">
         <thead id="modalHead"><tr>
-          <th>제품명</th><th>수량</th><th>매출금액</th>
+          <th>ì œí’ˆëª…</th><th>ìˆ˜ëŸ‰</th><th>ë§¤ì¶œê¸ˆì•¡</th>
         </tr></thead>
         <tbody id="modalBody"></tbody>
       </table>
@@ -267,25 +267,25 @@ tbody tr:hover td { background: var(--bg); }
 <!-- Top bar -->
 <nav class="topbar">
   <div class="brand">
-    <div class="brand-icon">🦌</div>
+    <div class="brand-icon">ðŸ¦Œ</div>
     Little Red Deer Store
   </div>
   <div class="nav-links">
-    <a class="nav-link active" href="/">🏠 홈</a>
-    <a class="nav-link" href="/inventory.html">📦 재고 현황</a>
-    <a class="nav-link" href="/import.html">📥 발주 입고</a>
-    <a class="nav-link" href="/sales.html">🛒 판매 입력</a>
-    <a class="nav-link" href="/prices.html">💰 판매가 관리</a>
-    <a class="nav-link" href="/split.html">✂️ Split</a>
-    <a class="nav-link" href="/broken.html">🔴 파손 등록</a>
-    <a class="nav-link" href="/bulk_import.html">📋 제품 일괄등록</a>
+    <a class="nav-link active" href="/">ðŸ  í™ˆ</a>
+    <a class="nav-link" href="/inventory.html">ðŸ“¦ ìž¬ê³  í˜„í™©</a>
+    <a class="nav-link" href="/import.html">ðŸ“¥ ë°œì£¼ ìž…ê³ </a>
+    <a class="nav-link" href="/sales.html">ðŸ›’ íŒë§¤ ìž…ë ¥</a>
+    <a class="nav-link" href="/prices.html">ðŸ’° íŒë§¤ê°€ ê´€ë¦¬</a>
+    <a class="nav-link" href="/split.html">âœ‚ï¸ Split</a>
+    <a class="nav-link" href="/broken.html">ðŸ”´ íŒŒì† ë“±ë¡</a>
+    <a class="nav-link" href="/bulk_import.html">ðŸ“‹ ì œí’ˆ ì¼ê´„ë“±ë¡</a>
   </div>
   <div class="topbar-right">
-    <span class="last-updated" id="lastUpdated">로딩 중…</span>
-    <button class="refresh-btn" onclick="loadAll()">↻ 새로고침</button>
+    <span class="last-updated" id="lastUpdated">ë¡œë”© ì¤‘â€¦</span>
+    <button class="refresh-btn" onclick="loadAll()">â†» ìƒˆë¡œê³ ì¹¨</button>
     <a href="https://claude.ai/artifact/BYeqrU4RGJhQ8BzPhePBjP" target="_blank"
-       style="font-size:12px;font-weight:600;color:var(--accent);background:#eff6ff;border:1px solid var(--accent);padding:4px 11px;border-radius:6px;text-decoration:none;white-space:nowrap">📋 운영 가이드</a>
-    <button onclick="authLogout()" style="font-size:12px;font-weight:600;color:var(--fg2,#6b7280);background:none;border:1.5px solid var(--border,#ddd);padding:4px 11px;border-radius:6px;cursor:pointer;white-space:nowrap" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='';this.style.borderColor=''">로그아웃</button>
+       style="font-size:12px;font-weight:600;color:var(--accent);background:#eff6ff;border:1px solid var(--accent);padding:4px 11px;border-radius:6px;text-decoration:none;white-space:nowrap">ðŸ“‹ ìš´ì˜ ê°€ì´ë“œ</a>
+    <button onclick="authLogout()" style="font-size:12px;font-weight:600;color:var(--fg2,#6b7280);background:none;border:1.5px solid var(--border,#ddd);padding:4px 11px;border-radius:6px;cursor:pointer;white-space:nowrap" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='';this.style.borderColor=''">ë¡œê·¸ì•„ì›ƒ</button>
   </div>
 </nav>
 
@@ -293,18 +293,18 @@ tbody tr:hover td { background: var(--bg); }
   <!-- Sidebar -->
   <aside class="sidebar">
     <div>
-      <div class="sidebar-label">공급사</div>
+      <div class="sidebar-label">ê³µê¸‰ì‚¬</div>
       <select class="filter-select" id="vendorFilter" onchange="applyFilter()">
-        <option value="">전체</option>
+        <option value="">ì „ì²´</option>
         <option value="BDL">BDL</option>
         <option value="Connect">Connect</option>
         <option value="Sleeman">Sleeman</option>
       </select>
     </div>
     <div>
-      <div class="sidebar-label">카테고리</div>
+      <div class="sidebar-label">ì¹´í…Œê³ ë¦¬</div>
       <select class="filter-select" id="categoryFilter" onchange="applyFilter()">
-        <option value="">전체</option>
+        <option value="">ì „ì²´</option>
         <option value="Alcohol">Alcohol</option>
         <option value="Beer">Beer</option>
         <option value="Wine">Wine</option>
@@ -313,20 +313,20 @@ tbody tr:hover td { background: var(--bg); }
     </div>
     <hr class="sidebar-sep">
     <div class="kpi-mini">
-      <div class="kpi-mini-val blue" id="sb-total">–</div>
-      <div class="kpi-mini-label">전체 제품</div>
+      <div class="kpi-mini-val blue" id="sb-total">â€“</div>
+      <div class="kpi-mini-label">ì „ì²´ ì œí’ˆ</div>
     </div>
     <div class="kpi-mini">
-      <div class="kpi-mini-val orange" id="sb-lowstock">–</div>
-      <div class="kpi-mini-label">부족 품목</div>
+      <div class="kpi-mini-val orange" id="sb-lowstock">â€“</div>
+      <div class="kpi-mini-label">ë¶€ì¡± í’ˆëª©</div>
     </div>
     <div class="kpi-mini">
-      <div class="kpi-mini-val green" id="sb-value">–</div>
-      <div class="kpi-mini-label">총 재고 가치</div>
+      <div class="kpi-mini-val green" id="sb-value">â€“</div>
+      <div class="kpi-mini-label">ì´ ìž¬ê³  ê°€ì¹˜</div>
     </div>
     <div class="kpi-mini">
-      <div class="kpi-mini-val red" id="sb-sales">–</div>
-      <div class="kpi-mini-label">판매 기록</div>
+      <div class="kpi-mini-val red" id="sb-sales">â€“</div>
+      <div class="kpi-mini-label">íŒë§¤ ê¸°ë¡</div>
     </div>
   </aside>
 
@@ -335,34 +335,34 @@ tbody tr:hover td { background: var(--bg); }
     <!-- KPI strip -->
     <div class="kpi-strip">
       <div class="kpi-cell">
-        <div class="kpi-num" id="kpi1">–</div>
-        <div class="kpi-title">전체 활성 제품</div>
+        <div class="kpi-num" id="kpi1">â€“</div>
+        <div class="kpi-title">ì „ì²´ í™œì„± ì œí’ˆ</div>
       </div>
       <div class="kpi-cell" onclick="showDroppedModal()" style="cursor:pointer">
-        <div class="kpi-num red" id="kpi2">–</div>
-        <div class="kpi-title">재고 고갈 품목<br><span style="font-size:10px;color:var(--fg3)">이번 달 5개↑→1개↓</span></div>
+        <div class="kpi-num red" id="kpi2">â€“</div>
+        <div class="kpi-title">ìž¬ê³  ê³ ê°ˆ í’ˆëª©<br><span style="font-size:10px;color:var(--fg3)">ì´ë²ˆ ë‹¬ 5ê°œâ†‘â†’1ê°œâ†“</span></div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-num" id="kpi3">–</div>
-        <div class="kpi-title">총 재고 수량</div>
+        <div class="kpi-num" id="kpi3">â€“</div>
+        <div class="kpi-title">ì´ ìž¬ê³  ìˆ˜ëŸ‰</div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-num" id="kpi4">–</div>
-        <div class="kpi-title">총 입고 건수</div>
+        <div class="kpi-num" id="kpi4">â€“</div>
+        <div class="kpi-title">ì´ ìž…ê³  ê±´ìˆ˜</div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-num" id="kpi5">–</div>
-        <div class="kpi-title">총 판매 건수</div>
+        <div class="kpi-num" id="kpi5">â€“</div>
+        <div class="kpi-title">ì´ íŒë§¤ ê±´ìˆ˜</div>
       </div>
     </div>
 
     <div class="content">
-      <!-- Row 1: 판매·입고 순위 3개 차트 -->
+      <!-- Row 1: íŒë§¤Â·ìž…ê³  ìˆœìœ„ 3ê°œ ì°¨íŠ¸ -->
       <div class="row2">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">올해 판매 순위</span>
-            <span class="card-sub" id="yearSalesSub">—</span>
+            <span class="card-title">ì˜¬í•´ íŒë§¤ ìˆœìœ„</span>
+            <span class="card-sub" id="yearSalesSub">â€”</span>
           </div>
           <div class="card-body">
             <div class="chart-wrap rank"><canvas id="yearSalesChart"></canvas></div>
@@ -370,8 +370,8 @@ tbody tr:hover td { background: var(--bg); }
         </div>
         <div class="card">
           <div class="card-head">
-            <span class="card-title">이번 달 입고 순위</span>
-            <span class="card-sub" id="monthInSub">—</span>
+            <span class="card-title">ì´ë²ˆ ë‹¬ ìž…ê³  ìˆœìœ„</span>
+            <span class="card-sub" id="monthInSub">â€”</span>
           </div>
           <div class="card-body">
             <div class="chart-wrap rank"><canvas id="monthInChart"></canvas></div>
@@ -379,8 +379,8 @@ tbody tr:hover td { background: var(--bg); }
         </div>
         <div class="card">
           <div class="card-head">
-            <span class="card-title">이번 달 판매 순위</span>
-            <span class="card-sub" id="monthOutSub">—</span>
+            <span class="card-title">ì´ë²ˆ ë‹¬ íŒë§¤ ìˆœìœ„</span>
+            <span class="card-sub" id="monthOutSub">â€”</span>
           </div>
           <div class="card-body">
             <div class="chart-wrap rank"><canvas id="monthOutChart"></canvas></div>
@@ -392,12 +392,12 @@ tbody tr:hover td { background: var(--bg); }
       <div class="row3">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">이번 달 매출금액</span>
-            <span class="card-sub" id="monthlySalesSub">—</span>
+            <span class="card-title">ì´ë²ˆ ë‹¬ ë§¤ì¶œê¸ˆì•¡</span>
+            <span class="card-sub" id="monthlySalesSub">â€”</span>
           </div>
           <div class="card-body" style="display:flex;align-items:baseline;gap:12px;padding:10px 16px 6px">
             <div id="monthlySalesAmt" style="font-size:28px;font-weight:700;color:var(--orange)">$0</div>
-            <div id="monthlySalesQty" style="font-size:12px;color:var(--fg2)">판매 0건</div>
+            <div id="monthlySalesQty" style="font-size:12px;color:var(--fg2)">íŒë§¤ 0ê±´</div>
           </div>
           <div style="padding:0 14px 12px">
             <div class="chart-wrap" style="height:148px"><canvas id="dailySalesChart"></canvas></div>
@@ -405,19 +405,19 @@ tbody tr:hover td { background: var(--bg); }
         </div>
         <div class="card">
           <div class="card-head">
-            <span class="card-title">이번 달 매입금액</span>
-            <span class="card-sub" id="monthlyPurchaseSub">—</span>
+            <span class="card-title">ì´ë²ˆ ë‹¬ ë§¤ìž…ê¸ˆì•¡</span>
+            <span class="card-sub" id="monthlyPurchaseSub">â€”</span>
           </div>
           <div class="card-body" style="padding:12px 16px 4px">
             <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px">
               <div id="monthlyPurchaseAmt" style="font-size:28px;font-weight:700;color:var(--blue)">$0</div>
-              <div id="monthlyPurchaseQty" style="font-size:12px;color:var(--fg2)">입고 0건</div>
+              <div id="monthlyPurchaseQty" style="font-size:12px;color:var(--fg2)">ìž…ê³  0ê±´</div>
             </div>
             <table class="modal-table" style="margin-top:6px">
               <thead><tr>
-                <th>공급사</th><th style="text-align:right">발주</th><th style="text-align:right">매입금액</th>
+                <th>ê³µê¸‰ì‚¬</th><th style="text-align:right">ë°œì£¼</th><th style="text-align:right">ë§¤ìž…ê¸ˆì•¡</th>
               </tr></thead>
-              <tbody id="purchaseSupTable"><tr><td colspan="3" style="color:var(--fg3);text-align:center;padding:16px">—</td></tr></tbody>
+              <tbody id="purchaseSupTable"><tr><td colspan="3" style="color:var(--fg3);text-align:center;padding:16px">â€”</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -426,13 +426,13 @@ tbody tr:hover td { background: var(--bg); }
       <!-- Row 3: Monthly breakdown by year -->
       <div class="card" style="margin-bottom:20px">
         <div class="card-head">
-          <span class="card-title">년도별 월 매입 / 매출 금액</span>
+          <span class="card-title">ë…„ë„ë³„ ì›” ë§¤ìž… / ë§¤ì¶œ ê¸ˆì•¡</span>
           <span class="card-sub">Monthly Purchase vs Sales by Year</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:0 16px 8px">
           <div class="legend" style="margin:0">
-            <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>매입금액</div>
-            <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>매출금액</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>ë§¤ìž…ê¸ˆì•¡</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>ë§¤ì¶œê¸ˆì•¡</div>
           </div>
           <div id="yearTabs" style="display:flex;gap:4px"></div>
         </div>
@@ -450,6 +450,13 @@ const API = '';
 let allProducts = [], allMovements = [], allOrders = [], filteredProducts = [];
 let yearSalesChart, monthInChart, monthOutChart, monthlySalesChart, monthlyPurchaseChart, annualChart, dailySalesChart;
 
+// UTC ë‚ ì§œ ë¬¸ìžì—´ â†’ ë¡œì»¬ íƒ€ìž„ ê¸°ì¤€ 'YYYY-MM' ë°˜í™˜
+function localYM(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
 const BLUE   = '#5b7ec5';
 const BLUE_L = '#8aaad8';
 const ORANGE = '#e8a325';
@@ -465,9 +472,9 @@ async function loadAll() {
     ]);
     applyFilter();
     document.getElementById('lastUpdated').textContent =
-      '업데이트: ' + new Date().toLocaleTimeString('ko-KR');
+      'ì—…ë°ì´íŠ¸: ' + new Date().toLocaleTimeString('ko-KR');
   } catch(e) {
-    document.getElementById('lastUpdated').textContent = '오류: ' + e.message;
+    document.getElementById('lastUpdated').textContent = 'ì˜¤ë¥˜: ' + e.message;
   }
 }
 
@@ -491,20 +498,20 @@ function renderAll() {
   renderAnnualChart();
 }
 
-// ── KPI ────────────────────────────────────────────────
+// â”€â”€ KPI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderKpi() {
   const totalQty  = filteredProducts.reduce((s, p) => s + p.stock, 0);
   const inCount   = allMovements.filter(m => m.type === 'in').length;
   const outCount  = allMovements.filter(m => m.type === 'out').length;
 
-  // 이번 달 5개↑→1개↓: 현재 재고 ≤1 이면서 이번 달 이동 이력에서 stock_after ≥5 였던 적 있는 제품
+  // ì´ë²ˆ ë‹¬ 5ê°œâ†‘â†’1ê°œâ†“: í˜„ìž¬ ìž¬ê³  â‰¤1 ì´ë©´ì„œ ì´ë²ˆ ë‹¬ ì´ë™ ì´ë ¥ì—ì„œ stock_after â‰¥5 ì˜€ë˜ ì  ìžˆëŠ” ì œí’ˆ
   const now0 = new Date();
   const thisMonth = `${now0.getFullYear()}-${String(now0.getMonth()+1).padStart(2,'0')}`;
   const lowIds = new Set(filteredProducts.filter(p => p.stock <= 1).map(p => p.id));
   const droppedIds = new Set();
   allMovements.forEach(m => {
     if (!lowIds.has(m.product_id)) return;
-    if ((m.created_at || '').slice(0,7) !== thisMonth) return;
+    if (localYM(m.created_at) !== thisMonth) return;
     if (m.stock_after >= 5) droppedIds.add(m.product_id);
   });
   const droppedCount = droppedIds.size;
@@ -522,34 +529,34 @@ function renderKpi() {
   document.getElementById('sb-sales').textContent    = outCount;
 }
 
-// ── Low stock modal ────────────────────────────────────
+// â”€â”€ Low stock modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function showLowStockModal() {
   document.getElementById('monthModal').classList.add('open');
-  document.getElementById('modalTitle').textContent = '재고 부족 제품 조회 중…';
-  document.getElementById('modalBody').innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--fg3)">로딩 중…</td></tr>';
+  document.getElementById('modalTitle').textContent = 'ìž¬ê³  ë¶€ì¡± ì œí’ˆ ì¡°íšŒ ì¤‘â€¦';
+  document.getElementById('modalBody').innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--fg3)">ë¡œë”© ì¤‘â€¦</td></tr>';
 
   let rows;
   try {
     rows = await fetch(`${API}/api/stock/low`).then(r => r.json());
     rows.sort((a, b) => (a.stock - a.min_stock) - (b.stock - b.min_stock));
   } catch {
-    // API 실패 시 캐시 데이터 fallback
+    // API ì‹¤íŒ¨ ì‹œ ìºì‹œ ë°ì´í„° fallback
     rows = filteredProducts
       .filter(p => p.stock <= p.min_stock)
       .sort((a, b) => (a.stock - a.min_stock) - (b.stock - b.min_stock));
   }
 
-  document.getElementById('modalTitle').textContent = `재고 부족 제품 (${rows.length}개)`;
-  document.getElementById('modalCnt').textContent = rows.length + '개';
+  document.getElementById('modalTitle').textContent = `ìž¬ê³  ë¶€ì¡± ì œí’ˆ (${rows.length}ê°œ)`;
+  document.getElementById('modalCnt').textContent = rows.length + 'ê°œ';
   const totalShort = rows.reduce((s, p) => s + Math.max(0, p.min_stock - p.stock), 0);
-  document.getElementById('modalAmt').textContent = '부족 합계 ' + totalShort + '개';
+  document.getElementById('modalAmt').textContent = 'ë¶€ì¡± í•©ê³„ ' + totalShort + 'ê°œ';
   document.getElementById('modalEditBar').style.display = 'none';
 
   document.getElementById('modalHead').innerHTML = `<tr>
-    <th style="text-align:left">제품명</th>
-    <th style="text-align:right;width:56px">현재 재고</th>
-    <th style="text-align:right;width:56px">최소 기준</th>
-    <th style="text-align:right;width:56px">부족량</th>
+    <th style="text-align:left">ì œí’ˆëª…</th>
+    <th style="text-align:right;width:56px">í˜„ìž¬ ìž¬ê³ </th>
+    <th style="text-align:right;width:56px">ìµœì†Œ ê¸°ì¤€</th>
+    <th style="text-align:right;width:56px">ë¶€ì¡±ëŸ‰</th>
   </tr>`;
 
   const tbody = document.getElementById('modalBody');
@@ -558,12 +565,12 @@ async function showLowStockModal() {
     const short = p.min_stock - p.stock;
     const tr = document.createElement('tr');
     tr.style.cursor = 'pointer';
-    tr.title = '재고 현황에서 보기';
+    tr.title = 'ìž¬ê³  í˜„í™©ì—ì„œ ë³´ê¸°';
     tr.innerHTML = `
       <td>${p.name}</td>
       <td style="text-align:right;color:${p.stock <= 0 ? '#ef4444' : 'var(--orange)'};font-weight:600">${p.stock}</td>
       <td style="text-align:right">${p.min_stock}</td>
-      <td style="text-align:right;color:#ef4444;font-weight:600">${short > 0 ? short : '±0'}</td>
+      <td style="text-align:right;color:#ef4444;font-weight:600">${short > 0 ? short : 'Â±0'}</td>
     `;
     tr.addEventListener('click', () => {
       try { sessionStorage.setItem('invHighlight', p.id); } catch {}
@@ -573,33 +580,33 @@ async function showLowStockModal() {
   });
 }
 
-// ── Dropped stock modal (이번 달 5개↑→1개↓) ───────────
+// â”€â”€ Dropped stock modal (ì´ë²ˆ ë‹¬ 5ê°œâ†‘â†’1ê°œâ†“) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function showDroppedModal() {
   const now0 = new Date();
   const thisMonth = `${now0.getFullYear()}-${String(now0.getMonth()+1).padStart(2,'0')}`;
 
   document.getElementById('monthModal').classList.add('open');
-  document.getElementById('modalTitle').textContent = `재고 고갈 품목 — ${thisMonth} (5개↑→1개↓)`;
+  document.getElementById('modalTitle').textContent = `ìž¬ê³  ê³ ê°ˆ í’ˆëª© â€” ${thisMonth} (5ê°œâ†‘â†’1ê°œâ†“)`;
   document.getElementById('modalEditBar').style.display = 'none';
 
-  // 현재 재고 ≤1 이면서 이번 달 이동 이력에서 stock_after ≥5 였던 적 있는 제품
+  // í˜„ìž¬ ìž¬ê³  â‰¤1 ì´ë©´ì„œ ì´ë²ˆ ë‹¬ ì´ë™ ì´ë ¥ì—ì„œ stock_after â‰¥5 ì˜€ë˜ ì  ìžˆëŠ” ì œí’ˆ
   const lowIds = new Set(filteredProducts.filter(p => p.stock <= 1).map(p => p.id));
   const maxAfter = {};
   allMovements.forEach(m => {
     if (!lowIds.has(m.product_id)) return;
-    if ((m.created_at || '').slice(0,7) !== thisMonth) return;
+    if (localYM(m.created_at) !== thisMonth) return;
     if ((maxAfter[m.product_id] || 0) < m.stock_after) maxAfter[m.product_id] = m.stock_after;
   });
   const rows = filteredProducts
     .filter(p => p.stock <= 1 && (maxAfter[p.id] || 0) >= 5)
     .sort((a, b) => (maxAfter[b.id] || 0) - (maxAfter[a.id] || 0));
 
-  document.getElementById('modalCnt').textContent = rows.length + '개';
+  document.getElementById('modalCnt').textContent = rows.length + 'ê°œ';
   document.getElementById('modalAmt').textContent = '';
   document.getElementById('modalHead').innerHTML = `<tr>
-    <th style="text-align:left">제품명</th>
-    <th style="text-align:right;width:70px">현재 재고</th>
-    <th style="text-align:right;width:70px">과거 최고</th>
+    <th style="text-align:left">ì œí’ˆëª…</th>
+    <th style="text-align:right;width:70px">í˜„ìž¬ ìž¬ê³ </th>
+    <th style="text-align:right;width:70px">ê³¼ê±° ìµœê³ </th>
   </tr>`;
 
   const tbody = document.getElementById('modalBody');
@@ -607,11 +614,11 @@ function showDroppedModal() {
   rows.forEach(p => {
     const tr = document.createElement('tr');
     tr.style.cursor = 'pointer';
-    tr.title = '재고 현황에서 보기';
+    tr.title = 'ìž¬ê³  í˜„í™©ì—ì„œ ë³´ê¸°';
     tr.innerHTML = `
       <td>${p.name}</td>
       <td style="text-align:right;color:${p.stock <= 0 ? '#ef4444' : 'var(--orange)'};font-weight:600">${p.stock}</td>
-      <td style="text-align:right;color:var(--fg2)">${maxAfter[p.id] || '–'}</td>
+      <td style="text-align:right;color:var(--fg2)">${maxAfter[p.id] || 'â€“'}</td>
     `;
     tr.addEventListener('click', () => {
       try { sessionStorage.setItem('invHighlight', p.id); } catch {}
@@ -621,8 +628,8 @@ function showDroppedModal() {
   });
 }
 
-// ── Stock bar chart ────────────────────────────────────
-// ── 올해 판매 순위 ────────────────────────────────────
+// â”€â”€ Stock bar chart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€ ì˜¬í•´ íŒë§¤ ìˆœìœ„ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderYearSalesChart() {
   const yearStr = new Date().getFullYear().toString();
   const map = {};
@@ -635,21 +642,21 @@ function renderYearSalesChart() {
   });
   const top15 = Object.entries(map).sort((a,b) => b[1]-a[1]).slice(0,15);
   const fullNames = top15.map(([n]) => n);
-  const labels = top15.map(([n]) => n.length > 17 ? n.slice(0,16)+'…' : n);
+  const labels = top15.map(([n]) => n.length > 17 ? n.slice(0,16)+'â€¦' : n);
   const data   = top15.map(([,v]) => v);
   const total  = data.reduce((s,v) => s+v, 0);
 
   const sub = document.getElementById('yearSalesSub');
-  if (sub) sub.textContent = `${yearStr}년 총 ${total.toLocaleString()}개`;
+  if (sub) sub.textContent = `${yearStr}ë…„ ì´ ${total.toLocaleString()}ê°œ`;
 
   const ctx = document.getElementById('yearSalesChart').getContext('2d');
   if (yearSalesChart) yearSalesChart.destroy();
   yearSalesChart = new Chart(ctx, {
     type: 'bar',
-    data: { labels, datasets: [{ label: '판매', data, backgroundColor: ORANGE, borderRadius: 3, barPercentage: .7 }] },
+    data: { labels, datasets: [{ label: 'íŒë§¤', data, backgroundColor: ORANGE, borderRadius: 3, barPercentage: .7 }] },
     options: {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw}개` } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw}ê°œ` } } },
       scales: {
         x: { grid: { color: GRID }, ticks: { font: { size: 11 } } },
         y: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#374151' } }
@@ -660,7 +667,7 @@ function renderYearSalesChart() {
         showRankDetail(name, 'out', m => {
           const d = m.order_no || (m.created_at ? m.created_at.slice(0,10) : '');
           return d.startsWith(yearStr);
-        }, `${name} — ${yearStr}년 판매`);
+        }, `${name} â€” ${yearStr}ë…„ íŒë§¤`);
       },
       onHover(event, elements) {
         event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
@@ -669,35 +676,35 @@ function renderYearSalesChart() {
   });
 }
 
-// ── 이번 달 입고 순위 ─────────────────────────────────
+// â”€â”€ ì´ë²ˆ ë‹¬ ìž…ê³  ìˆœìœ„ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderMonthInChart() {
   const now = new Date();
   const monthStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   const map = {};
   allMovements.forEach(m => {
     if (m.type !== 'in') return;
-    const dateStr = m.created_at ? m.created_at.slice(0,7) : '';
+    const dateStr = localYM(m.created_at);
     if (dateStr !== monthStr) return;
     const name = m.product_name || String(m.product_id);
     map[name] = (map[name] || 0) + m.quantity;
   });
   const top15 = Object.entries(map).sort((a,b) => b[1]-a[1]).slice(0,15);
   const fullNames = top15.map(([n]) => n);
-  const labels = top15.map(([n]) => n.length > 17 ? n.slice(0,16)+'…' : n);
+  const labels = top15.map(([n]) => n.length > 17 ? n.slice(0,16)+'â€¦' : n);
   const data   = top15.map(([,v]) => v);
   const total  = data.reduce((s,v) => s+v, 0);
 
   const sub = document.getElementById('monthInSub');
-  if (sub) sub.textContent = `${monthStr} 총 ${total.toLocaleString()}개`;
+  if (sub) sub.textContent = `${monthStr} ì´ ${total.toLocaleString()}ê°œ`;
 
   const ctx = document.getElementById('monthInChart').getContext('2d');
   if (monthInChart) monthInChart.destroy();
   monthInChart = new Chart(ctx, {
     type: 'bar',
-    data: { labels, datasets: [{ label: '입고', data, backgroundColor: BLUE_L, borderRadius: 3, barPercentage: .7 }] },
+    data: { labels, datasets: [{ label: 'ìž…ê³ ', data, backgroundColor: BLUE_L, borderRadius: 3, barPercentage: .7 }] },
     options: {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw}개` } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw}ê°œ` } } },
       scales: {
         x: { grid: { color: GRID }, ticks: { font: { size: 11 } } },
         y: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#374151' } }
@@ -706,9 +713,9 @@ function renderMonthInChart() {
         if (!elements.length) return;
         const name = fullNames[elements[0].index];
         showRankDetail(name, 'in', m => {
-          const d = m.created_at ? m.created_at.slice(0,7) : '';
+          const d = localYM(m.created_at);
           return d === monthStr;
-        }, `${name} — ${monthStr} 입고`);
+        }, `${name} â€” ${monthStr} ìž…ê³ `);
       },
       onHover(event, elements) {
         event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
@@ -717,7 +724,7 @@ function renderMonthInChart() {
   });
 }
 
-// ── 이번 달 판매 순위 ─────────────────────────────────
+// â”€â”€ ì´ë²ˆ ë‹¬ íŒë§¤ ìˆœìœ„ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderMonthOutChart() {
   const now = new Date();
   const monthStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -731,21 +738,21 @@ function renderMonthOutChart() {
   });
   const top15 = Object.entries(map).sort((a,b) => b[1]-a[1]).slice(0,15);
   const fullNames = top15.map(([n]) => n);
-  const labels = top15.map(([n]) => n.length > 17 ? n.slice(0,16)+'…' : n);
+  const labels = top15.map(([n]) => n.length > 17 ? n.slice(0,16)+'â€¦' : n);
   const data   = top15.map(([,v]) => v);
   const total  = data.reduce((s,v) => s+v, 0);
 
   const sub = document.getElementById('monthOutSub');
-  if (sub) sub.textContent = `${monthStr} 총 ${total.toLocaleString()}개`;
+  if (sub) sub.textContent = `${monthStr} ì´ ${total.toLocaleString()}ê°œ`;
 
   const ctx = document.getElementById('monthOutChart').getContext('2d');
   if (monthOutChart) monthOutChart.destroy();
   monthOutChart = new Chart(ctx, {
     type: 'bar',
-    data: { labels, datasets: [{ label: '판매', data, backgroundColor: ORANGE, borderRadius: 3, barPercentage: .7 }] },
+    data: { labels, datasets: [{ label: 'íŒë§¤', data, backgroundColor: ORANGE, borderRadius: 3, barPercentage: .7 }] },
     options: {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw}개` } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw}ê°œ` } } },
       scales: {
         x: { grid: { color: GRID }, ticks: { font: { size: 11 } } },
         y: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#374151' } }
@@ -756,7 +763,7 @@ function renderMonthOutChart() {
         showRankDetail(name, 'out', m => {
           const d = m.order_no || (m.created_at ? m.created_at.slice(0,10) : '');
           return d.startsWith(monthStr);
-        }, `${name} — ${monthStr} 판매`);
+        }, `${name} â€” ${monthStr} íŒë§¤`);
       },
       onHover(event, elements) {
         event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
@@ -765,10 +772,10 @@ function renderMonthOutChart() {
   });
 }
 
-// ── Mov chart detail modal ────────────────────────────
+// â”€â”€ Mov chart detail modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function showMovDetail(productName, type) {
-  const typeLabel = type === 'in' ? '입고' : '판매';
-  document.getElementById('modalTitle').textContent = `${productName} — ${typeLabel} 내역`;
+  const typeLabel = type === 'in' ? 'ìž…ê³ ' : 'íŒë§¤';
+  document.getElementById('modalTitle').textContent = `${productName} â€” ${typeLabel} ë‚´ì—­`;
 
   const rows = allMovements.filter(m => {
     const name = m.product_name || m.product_id;
@@ -790,12 +797,12 @@ function showMovDetail(productName, type) {
   const editBar = document.getElementById('modalEditBar');
   if (editBar) editBar.style.display = 'none';
 
-  document.getElementById('modalHead').innerHTML = `<tr><th>날짜</th><th>수량</th><th>단가</th><th>금액</th></tr>`;
+  document.getElementById('modalHead').innerHTML = `<tr><th>ë‚ ì§œ</th><th>ìˆ˜ëŸ‰</th><th>ë‹¨ê°€</th><th>ê¸ˆì•¡</th></tr>`;
 
   const tbody = document.getElementById('modalBody');
   tbody.innerHTML = '';
   rows.forEach(m => {
-    const date = (m.order_no || m.created_at || '').slice(0, 10) || '—';
+    const date = (m.order_no || m.created_at || '').slice(0, 10) || 'â€”';
     const qty = m.quantity;
     const cost = m.unit_cost || 0;
     const amt = qty * cost;
@@ -807,12 +814,12 @@ function showMovDetail(productName, type) {
   document.getElementById('monthModal').classList.add('open');
 }
 
-// ── Rank chart click detail ───────────────────────────
+// â”€â”€ Rank chart click detail â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function showRankDetail(productName, type, filterFn, title) {
-  const typeLabel = type === 'in' ? '입고' : '판매';
-  const dateLabel = type === 'in' ? '입고 일자' : '판매 일자';
+  const typeLabel = type === 'in' ? 'ìž…ê³ ' : 'íŒë§¤';
+  const dateLabel = type === 'in' ? 'ìž…ê³  ì¼ìž' : 'íŒë§¤ ì¼ìž';
 
-  // 해당 제품 + 타입 + 기간 필터 후 날짜별 집계
+  // í•´ë‹¹ ì œí’ˆ + íƒ€ìž… + ê¸°ê°„ í•„í„° í›„ ë‚ ì§œë³„ ì§‘ê³„
   const dayMap = {};
   allMovements.forEach(m => {
     const name = m.product_name || String(m.product_id);
@@ -820,8 +827,8 @@ function showRankDetail(productName, type, filterFn, title) {
     if (m.type !== type) return;
     if (!filterFn(m)) return;
     const day = type === 'in'
-      ? (m.created_at ? m.created_at.slice(0,10) : '—')
-      : (m.order_no || (m.created_at ? m.created_at.slice(0,10) : '—'));
+      ? (m.created_at ? m.created_at.slice(0,10) : 'â€”')
+      : (m.order_no || (m.created_at ? m.created_at.slice(0,10) : 'â€”'));
     dayMap[day] = (dayMap[day] || 0) + m.quantity;
   });
 
@@ -829,28 +836,28 @@ function showRankDetail(productName, type, filterFn, title) {
   const totalQty = rows.reduce((s,[,v]) => s+v, 0);
 
   document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalCnt').textContent = `${totalQty.toLocaleString()}개`;
-  document.getElementById('modalAmt').textContent = `${rows.length}일`;
+  document.getElementById('modalCnt').textContent = `${totalQty.toLocaleString()}ê°œ`;
+  document.getElementById('modalAmt').textContent = `${rows.length}ì¼`;
   document.getElementById('modalEditBar').style.display = 'none';
   document.getElementById('modalHead').innerHTML = `<tr>
     <th>${dateLabel}</th>
-    <th style="text-align:right">수량</th>
+    <th style="text-align:right">ìˆ˜ëŸ‰</th>
   </tr>`;
 
   const tbody = document.getElementById('modalBody');
   tbody.innerHTML = '';
   rows.forEach(([day, qty]) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${day}</td><td style="text-align:right;font-weight:600">${qty.toLocaleString()}개</td>`;
+    tr.innerHTML = `<td>${day}</td><td style="text-align:right;font-weight:600">${qty.toLocaleString()}ê°œ</td>`;
     tbody.appendChild(tr);
   });
 
   document.getElementById('monthModal').classList.add('open');
 }
 
-// ── Monthly amount helper ──────────────────────────────
+// â”€â”€ Monthly amount helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function getMonthlyAmounts() {
-  // unit_cost가 0이면 현재 제품 단가로 대체
+  // unit_costê°€ 0ì´ë©´ í˜„ìž¬ ì œí’ˆ ë‹¨ê°€ë¡œ ëŒ€ì²´
   const costMap = {};
   allProducts.forEach(p => { costMap[p.id] = p.cost || 0; });
 
@@ -875,7 +882,7 @@ function getMonthlyAmounts() {
   return months;
 }
 
-// ── Monthly KPI (current month) ────────────────────────
+// â”€â”€ Monthly KPI (current month) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderMonthlyCharts() {
   const costMap = {};
   allProducts.forEach(p => { costMap[p.id] = p.cost || 0; });
@@ -884,11 +891,11 @@ function renderMonthlyCharts() {
 
   const now = new Date();
   const curKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  const label  = `${now.getFullYear()}년 ${now.getMonth()+1}월`;
+  const label  = `${now.getFullYear()}ë…„ ${now.getMonth()+1}ì›”`;
 
   let salesAmt = 0, salesCnt = 0, purchAmt = 0, purchCnt = 0;
   allMovements.forEach(m => {
-    // out 타입은 실제 판매일(order_no), 나머지는 created_at 기준
+    // out íƒ€ìž…ì€ ì‹¤ì œ íŒë§¤ì¼(order_no), ë‚˜ë¨¸ì§€ëŠ” created_at ê¸°ì¤€
     const dateStr = (m.type === 'out' && m.order_no) ? m.order_no : (m.created_at ? m.created_at.slice(0, 10) : '');
     const key = dateStr.slice(0, 7);
     if (key !== curKey) return;
@@ -902,14 +909,14 @@ function renderMonthlyCharts() {
     }
   });
 
-  // 공급사별 매입 — orders.total_amount 기준 (정확한 발주 금액)
+  // ê³µê¸‰ì‚¬ë³„ ë§¤ìž… â€” orders.total_amount ê¸°ì¤€ (ì •í™•í•œ ë°œì£¼ ê¸ˆì•¡)
   const supMap = {};
   let purchAmtFromOrders = 0, purchCntFromOrders = 0;
   allOrders.forEach(o => {
     const d = new Date(o.created_at);
     const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
     if (key !== curKey) return;
-    const sup = o.supplier || '기타';
+    const sup = o.supplier || 'ê¸°íƒ€';
     const amt = o.total_amount || 0;
     if (!supMap[sup]) supMap[sup] = { orders: 0, amt: 0, items: [] };
     supMap[sup].orders += 1;
@@ -922,14 +929,14 @@ function renderMonthlyCharts() {
 
   document.getElementById('monthlySalesSub').textContent    = label;
   document.getElementById('monthlySalesAmt').textContent    = '$' + salesAmt.toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2});
-  document.getElementById('monthlySalesQty').textContent    = `판매 ${salesCnt}건`;
+  document.getElementById('monthlySalesQty').textContent    = `íŒë§¤ ${salesCnt}ê±´`;
   document.getElementById('monthlyPurchaseSub').textContent = label;
   document.getElementById('monthlyPurchaseAmt').textContent = '$' + purchAmtFromOrders.toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2});
-  document.getElementById('monthlyPurchaseQty').textContent = `발주 ${purchCntFromOrders}건`;
+  document.getElementById('monthlyPurchaseQty').textContent = `ë°œì£¼ ${purchCntFromOrders}ê±´`;
 
   const tbody = document.getElementById('purchaseSupTable');
   if (!supRows.length) {
-    tbody.innerHTML = '<tr><td colspan="3" style="color:var(--fg3);text-align:center;padding:16px">내역 없음</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" style="color:var(--fg3);text-align:center;padding:16px">ë‚´ì—­ ì—†ìŒ</td></tr>';
   } else {
     // store orders per supplier for popup
     window._supOrdersMap = {};
@@ -938,7 +945,7 @@ function renderMonthlyCharts() {
       const esc = sup.replace(/'/g,"\\'");
       return `<tr style="cursor:pointer" onclick="showSupPopup(event,'${esc}')">
         <td style="font-weight:600">${sup}</td>
-        <td style="text-align:right">${r.orders}건</td>
+        <td style="text-align:right">${r.orders}ê±´</td>
         <td style="text-align:right">$${r.amt.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
       </tr>`;
     }).join('');
@@ -948,15 +955,15 @@ function renderMonthlyCharts() {
 function showSupPopup(evt, sup) {
   evt.stopPropagation();
   const orders = (window._supOrdersMap || {})[sup] || [];
-  document.getElementById('supPopupTitle').textContent = sup + ' 발주 내역';
+  document.getElementById('supPopupTitle').textContent = sup + ' ë°œì£¼ ë‚´ì—­';
   document.getElementById('supPopupBody').innerHTML = orders.length
     ? orders.map(o => {
         const date = o.order_date || o.delivery_date || o.created_at.slice(0,10);
-        const no   = o.order_no || '—';
+        const no   = o.order_no || 'â€”';
         const amt  = (o.total_amount || 0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
         return `<tr><td>${date}</td><td style="color:var(--fg3);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${no}">${no}</td><td>$${amt}</td></tr>`;
       }).join('')
-    : '<tr><td colspan="3" style="text-align:center;color:var(--fg3);padding:12px">내역 없음</td></tr>';
+    : '<tr><td colspan="3" style="text-align:center;color:var(--fg3);padding:12px">ë‚´ì—­ ì—†ìŒ</td></tr>';
 
   const popup = document.getElementById('supPopup');
   popup.classList.add('open');
@@ -982,7 +989,7 @@ document.addEventListener('click', e => {
   if (p && p.classList.contains('open') && !p.contains(e.target)) closeSupPopup();
 });
 
-// ── Daily sales chart (current month) ─────────────────
+// â”€â”€ Daily sales chart (current month) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderDailySalesChart() {
   const priceMap = {};
   allProducts.forEach(p => { priceMap[p.id] = p.price || 0; });
@@ -1018,7 +1025,7 @@ function renderDailySalesChart() {
     data: {
       labels,
       datasets: [{
-        label: '일별 매출',
+        label: 'ì¼ë³„ ë§¤ì¶œ',
         data: values,
         backgroundColor: values.map((v, i) =>
           i + 1 === today ? ORANGE : v > 0 ? ORANGE_L : 'rgba(232,163,37,0.10)'),
@@ -1066,7 +1073,7 @@ function renderDailySalesChart() {
   });
 }
 
-// ── Annual monthly chart ───────────────────────────────
+// â”€â”€ Annual monthly chart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 let _selectedYear = null;
 
 function renderAnnualChart() {
@@ -1075,7 +1082,7 @@ function renderAnnualChart() {
   const priceMap = {};
   allProducts.forEach(p => { priceMap[p.id] = p.price || 0; });
 
-  // 데이터가 있는 연도 목록
+  // ë°ì´í„°ê°€ ìžˆëŠ” ì—°ë„ ëª©ë¡
   const yearSet = new Set();
   allMovements.forEach(m => yearSet.add(new Date(m.created_at).getFullYear()));
   const years = [...yearSet].sort();
@@ -1083,7 +1090,7 @@ function renderAnnualChart() {
 
   if (!_selectedYear || !years.includes(_selectedYear)) _selectedYear = years[years.length - 1];
 
-  // 연도 탭 렌더
+  // ì—°ë„ íƒ­ ë Œë”
   const tabsEl = document.getElementById('yearTabs');
   tabsEl.innerHTML = years.map(y => `
     <button onclick="selectYear(${y})" style="
@@ -1091,21 +1098,21 @@ function renderAnnualChart() {
       font-size:12px;font-weight:600;cursor:pointer;
       background:${y===_selectedYear?'var(--accent)':'var(--surface)'};
       color:${y===_selectedYear?'#fff':'var(--fg2)'};
-    ">${y}년</button>`).join('');
+    ">${y}ë…„</button>`).join('');
 
-  // 선택 연도의 월별 집계
+  // ì„ íƒ ì—°ë„ì˜ ì›”ë³„ ì§‘ê³„
   const MONTHS = Array.from({length:12},(_,i)=>i+1);
   const inData  = new Array(12).fill(0);
   const outData = new Array(12).fill(0);
 
-  // 매입: orders.total_amount 기준 (이번 달 매입금액 카드와 동일 방식)
+  // ë§¤ìž…: orders.total_amount ê¸°ì¤€ (ì´ë²ˆ ë‹¬ ë§¤ìž…ê¸ˆì•¡ ì¹´ë“œì™€ ë™ì¼ ë°©ì‹)
   allOrders.forEach(o => {
     const d = new Date(o.created_at);
     if (d.getFullYear() !== _selectedYear) return;
     inData[d.getMonth()] += o.total_amount || 0;
   });
 
-  // 매출: movements out + priceMap 기준
+  // ë§¤ì¶œ: movements out + priceMap ê¸°ì¤€
   allMovements.forEach(m => {
     if (m.type !== 'out') return;
     const d = new Date(m.created_at);
@@ -1113,7 +1120,7 @@ function renderAnnualChart() {
     outData[d.getMonth()] += m.quantity * (m.unit_cost || priceMap[m.product_id] || 0);
   });
 
-  const labels = MONTHS.map(m => m + '월');
+  const labels = MONTHS.map(m => m + 'ì›”');
 
   const ctx = document.getElementById('annualChart').getContext('2d');
   if (annualChart) annualChart.destroy();
@@ -1122,8 +1129,8 @@ function renderAnnualChart() {
     data: {
       labels,
       datasets: [
-        { label: '매입금액', data: inData.map(v=>+v.toFixed(0)),  backgroundColor: BLUE,   borderRadius: 4, barPercentage: .45 },
-        { label: '매출금액', data: outData.map(v=>+v.toFixed(0)), backgroundColor: ORANGE, borderRadius: 4, barPercentage: .45 },
+        { label: 'ë§¤ìž…ê¸ˆì•¡', data: inData.map(v=>+v.toFixed(0)),  backgroundColor: BLUE,   borderRadius: 4, barPercentage: .45 },
+        { label: 'ë§¤ì¶œê¸ˆì•¡', data: outData.map(v=>+v.toFixed(0)), backgroundColor: ORANGE, borderRadius: 4, barPercentage: .45 },
       ]
     },
     options: {
@@ -1167,12 +1174,12 @@ function showMonthDailySales(year, month) {
   const rows = Object.entries(daily).sort((a,b) => a[0].localeCompare(b[0]));
   const totalAmt = rows.reduce((s,[,v]) => s + v, 0);
 
-  document.getElementById('modalTitle').textContent = `${year}년 ${month}월 일별 매출`;
-  document.getElementById('modalCnt').textContent = rows.length + '일';
+  document.getElementById('modalTitle').textContent = `${year}ë…„ ${month}ì›” ì¼ë³„ ë§¤ì¶œ`;
+  document.getElementById('modalCnt').textContent = rows.length + 'ì¼';
   document.getElementById('modalAmt').textContent = '$' + totalAmt.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById('modalEditBar').style.display = 'none';
 
-  document.getElementById('modalHead').innerHTML = `<tr><th style="text-align:left">날짜</th><th style="text-align:right">매출금액</th></tr>`;
+  document.getElementById('modalHead').innerHTML = `<tr><th style="text-align:left">ë‚ ì§œ</th><th style="text-align:right">ë§¤ì¶œê¸ˆì•¡</th></tr>`;
 
   const tbody = document.getElementById('modalBody');
   tbody.innerHTML = '';
@@ -1214,28 +1221,28 @@ function showMonthDetail(year, month) {
   const totalAmt = rows.reduce((s,r) => s + r.amt, 0);
   const totalCnt = rows.reduce((s,r) => s + r.qty, 0);
 
-  document.getElementById('modalTitle').textContent = `${year}년 ${month}월 매출 상세`;
-  document.getElementById('modalCnt').textContent = totalCnt + '개';
+  document.getElementById('modalTitle').textContent = `${year}ë…„ ${month}ì›” ë§¤ì¶œ ìƒì„¸`;
+  document.getElementById('modalCnt').textContent = totalCnt + 'ê°œ';
   document.getElementById('modalAmt').textContent = '$' + totalAmt.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById('modalEditBar').style.display = 'none';
 
   document.getElementById('modalHead').innerHTML = `<tr>
-    <th style="text-align:left;width:110px">바코드</th>
-    <th style="text-align:left">제품명</th>
-    <th style="text-align:right;width:40px">수량</th>
-    <th style="text-align:right;width:62px">단가</th>
-    <th style="text-align:right;width:62px">원가</th>
-    <th style="text-align:right;width:80px">매출금액</th>
+    <th style="text-align:left;width:110px">ë°”ì½”ë“œ</th>
+    <th style="text-align:left">ì œí’ˆëª…</th>
+    <th style="text-align:right;width:40px">ìˆ˜ëŸ‰</th>
+    <th style="text-align:right;width:62px">ë‹¨ê°€</th>
+    <th style="text-align:right;width:62px">ì›ê°€</th>
+    <th style="text-align:right;width:80px">ë§¤ì¶œê¸ˆì•¡</th>
   </tr>`;
 
   document.getElementById('modalBody').innerHTML = rows.length
     ? rows.map(r => {
-        const barcode = barcodeMap[r.pid] || '—';
+        const barcode = barcodeMap[r.pid] || 'â€”';
         const escapedName = r.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
         return `<tr>
           <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--fg3);text-align:left">${barcode}</td>
           <td style="max-width:0;min-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--fg3);text-align:left"
-              title="클릭하여 제품명 수정: ${r.name}"
+              title="í´ë¦­í•˜ì—¬ ì œí’ˆëª… ìˆ˜ì •: ${r.name}"
               onclick="editProductName(${r.pid},'${escapedName}',this)">${r.name}</td>
           <td style="text-align:right">${r.qty}</td>
           <td style="text-align:right;font-size:11px;color:var(--fg2)">$${r.unitPrice.toFixed(2)}</td>
@@ -1243,7 +1250,7 @@ function showMonthDetail(year, month) {
           <td style="text-align:right">$${r.amt.toFixed(2)}</td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="6" style="text-align:center;color:var(--fg3);padding:20px">판매 내역 없음</td></tr>';
+    : '<tr><td colspan="6" style="text-align:center;color:var(--fg3);padding:20px">íŒë§¤ ë‚´ì—­ ì—†ìŒ</td></tr>';
 
   document.getElementById('monthModal').classList.add('open');
 }
@@ -1253,9 +1260,9 @@ let _dayDetailDate = null;
 async function showDayDetail(dateStr) {
   _dayDetailDate = dateStr;
   const [y,mo,d] = dateStr.split('-');
-  document.getElementById('modalTitle').textContent = `${y}년 ${+mo}월 ${+d}일 판매 상세`;
-  document.getElementById('modalCnt').textContent = '…';
-  document.getElementById('modalAmt').textContent = '…';
+  document.getElementById('modalTitle').textContent = `${y}ë…„ ${+mo}ì›” ${+d}ì¼ íŒë§¤ ìƒì„¸`;
+  document.getElementById('modalCnt').textContent = 'â€¦';
+  document.getElementById('modalAmt').textContent = 'â€¦';
   document.getElementById('modalBody').innerHTML = '';
   document.getElementById('monthModal').classList.add('open');
   await _loadDayDetail(dateStr);
@@ -1271,7 +1278,7 @@ async function _loadDayDetail(dateStr) {
   const barcodeMap = {};
   allProducts.forEach(p => { barcodeMap[p.id] = p.barcode || ''; });
 
-  // API에서 해당 날짜 out 이동 가져오기 (order_no 기준)
+  // APIì—ì„œ í•´ë‹¹ ë‚ ì§œ out ì´ë™ ê°€ì ¸ì˜¤ê¸° (order_no ê¸°ì¤€)
   let movements = [];
   try {
     const all = await fetch(`${API}/api/stock/movements?limit=500`).then(r => r.json());
@@ -1285,22 +1292,22 @@ async function _loadDayDetail(dateStr) {
   const totalAmt = movements.reduce((s,m) => s + m.quantity * (m.unit_cost || priceMap[m.product_id] || 0), 0);
   const totalCnt = movements.reduce((s,m) => s + m.quantity, 0);
 
-  document.getElementById('modalCnt').textContent = totalCnt + '개';
+  document.getElementById('modalCnt').textContent = totalCnt + 'ê°œ';
   document.getElementById('modalAmt').textContent = '$' + totalAmt.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-  // 편집 바 표시
+  // íŽ¸ì§‘ ë°” í‘œì‹œ
   const editBar = document.getElementById('modalEditBar');
   editBar.style.display = movements.length ? '' : 'none';
   document.getElementById('modalEditNote').textContent = '';
 
-  // 테이블 헤더
+  // í…Œì´ë¸” í—¤ë”
   document.getElementById('modalHead').innerHTML = `<tr>
-    <th style="text-align:left;width:100px">바코드</th>
-    <th style="text-align:left">제품명</th>
-    <th style="text-align:right;width:40px">수량</th>
-    <th style="text-align:right;width:62px">단가</th>
-    <th style="text-align:right;width:62px">원가</th>
-    <th style="text-align:right;width:70px">매출</th>
+    <th style="text-align:left;width:100px">ë°”ì½”ë“œ</th>
+    <th style="text-align:left">ì œí’ˆëª…</th>
+    <th style="text-align:right;width:40px">ìˆ˜ëŸ‰</th>
+    <th style="text-align:right;width:62px">ë‹¨ê°€</th>
+    <th style="text-align:right;width:62px">ì›ê°€</th>
+    <th style="text-align:right;width:70px">ë§¤ì¶œ</th>
     <th style="width:52px"></th>
   </tr>`;
 
@@ -1311,14 +1318,14 @@ async function _loadDayDetail(dateStr) {
         return na.localeCompare(nb);
       }).map(m => {
         const name    = nameMap[m.product_id] || m.product_name || `#${m.product_id}`;
-        const barcode = barcodeMap[m.product_id] || '—';
+        const barcode = barcodeMap[m.product_id] || 'â€”';
         const unitPrice = m.unit_cost || priceMap[m.product_id] || 0;
         const unitCost  = costMap2[m.product_id] || 0;
         const amt       = m.quantity * unitPrice;
         return `<tr id="mvrow-${m.id}">
           <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--fg3);text-align:left">${barcode}</td>
           <td style="max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;text-decoration-style:dotted;text-decoration-line:underline;text-decoration-color:var(--fg3)"
-              title="클릭하여 제품명 수정: ${name}"
+              title="í´ë¦­í•˜ì—¬ ì œí’ˆëª… ìˆ˜ì •: ${name}"
               onclick="editProductName(${m.product_id},'${name.replace(/'/g,"\\'")}',this)">${name}</td>
           <td style="text-align:right" id="mvqty-${m.id}">${m.quantity}</td>
           <td style="text-align:right;font-size:11px;color:var(--fg2)">$${unitPrice.toFixed(2)}</td>
@@ -1326,17 +1333,17 @@ async function _loadDayDetail(dateStr) {
           <td style="text-align:right;font-size:11px;color:var(--fg2)">$${amt.toFixed(2)}</td>
           <td style="text-align:right;white-space:nowrap">
             <button onclick="editMovQty(${m.id},${m.quantity})"
-              style="font-size:10px;width:22px;height:22px;border-radius:4px;border:1px solid var(--border);cursor:pointer;background:var(--surface);padding:0;margin-right:2px">✏️</button>
+              style="font-size:10px;width:22px;height:22px;border-radius:4px;border:1px solid var(--border);cursor:pointer;background:var(--surface);padding:0;margin-right:2px">âœï¸</button>
             <button onclick="deleteMovement(${m.id},'${dateStr}')"
-              style="font-size:10px;width:22px;height:22px;border-radius:4px;border:1px solid var(--border);cursor:pointer;background:var(--surface);color:var(--red);padding:0">🗑</button>
+              style="font-size:10px;width:22px;height:22px;border-radius:4px;border:1px solid var(--border);cursor:pointer;background:var(--surface);color:var(--red);padding:0">ðŸ—‘</button>
           </td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="7" style="text-align:center;color:var(--fg3);padding:20px">판매 내역 없음</td></tr>';
+    : '<tr><td colspan="7" style="text-align:center;color:var(--fg3);padding:20px">íŒë§¤ ë‚´ì—­ ì—†ìŒ</td></tr>';
 }
 
 async function editProductName(productId, currentName, tdEl) {
-  const newName = prompt(`제품명 수정 (현재: ${currentName})`, currentName);
+  const newName = prompt(`ì œí’ˆëª… ìˆ˜ì • (í˜„ìž¬: ${currentName})`, currentName);
   if (newName === null || newName.trim() === '' || newName.trim() === currentName) return;
   try {
     const r = await fetch(`${API}/api/products/${productId}`, {
@@ -1346,22 +1353,22 @@ async function editProductName(productId, currentName, tdEl) {
     });
     if (!r.ok) throw new Error(await r.text());
     tdEl.textContent = newName.trim();
-    tdEl.title = `클릭하여 제품명 수정: ${newName.trim()}`;
+    tdEl.title = `í´ë¦­í•˜ì—¬ ì œí’ˆëª… ìˆ˜ì •: ${newName.trim()}`;
     tdEl.setAttribute('onclick', `editProductName(${productId},'${newName.trim().replace(/'/g,"\\'")}',this)`);
-    document.getElementById('modalEditNote').textContent = '제품명 저장됨';
-    // allProducts 로컬 캐시도 업데이트
+    document.getElementById('modalEditNote').textContent = 'ì œí’ˆëª… ì €ìž¥ë¨';
+    // allProducts ë¡œì»¬ ìºì‹œë„ ì—…ë°ì´íŠ¸
     const cached = allProducts.find(p => p.id === productId);
     if (cached) cached.name = newName.trim();
   } catch(e) {
-    alert('수정 실패: ' + e.message);
+    alert('ìˆ˜ì • ì‹¤íŒ¨: ' + e.message);
   }
 }
 
 async function editMovQty(movId, currentQty) {
-  const newQty = prompt(`수량 수정 (현재: ${currentQty})`, currentQty);
+  const newQty = prompt(`ìˆ˜ëŸ‰ ìˆ˜ì • (í˜„ìž¬: ${currentQty})`, currentQty);
   if (newQty === null) return;
   const qty = parseInt(newQty);
-  if (!qty || qty <= 0) { alert('유효한 수량을 입력하세요'); return; }
+  if (!qty || qty <= 0) { alert('ìœ íš¨í•œ ìˆ˜ëŸ‰ì„ ìž…ë ¥í•˜ì„¸ìš”'); return; }
   try {
     const r = await fetch(`${API}/api/stock/movements/${movId}`, {
       method: 'PATCH',
@@ -1369,37 +1376,37 @@ async function editMovQty(movId, currentQty) {
       body: JSON.stringify({ quantity: qty }),
     });
     if (!r.ok) throw new Error(await r.text());
-    document.getElementById('modalEditNote').textContent = '저장됐습니다';
+    document.getElementById('modalEditNote').textContent = 'ì €ìž¥ëìŠµë‹ˆë‹¤';
     await loadAll();
     await _loadDayDetail(_dayDetailDate);
   } catch(e) {
-    alert('수정 실패: ' + e.message);
+    alert('ìˆ˜ì • ì‹¤íŒ¨: ' + e.message);
   }
 }
 
 async function deleteMovement(movId, dateStr) {
-  if (!confirm('이 판매 내역을 삭제하시겠습니까?')) return;
+  if (!confirm('ì´ íŒë§¤ ë‚´ì—­ì„ ì‚­ì œí•˜ì‹œê² ìŠµë‹ˆê¹Œ?')) return;
   try {
     const r = await fetch(`${API}/api/stock/movements/${movId}`, { method: 'DELETE' });
     if (!r.ok) throw new Error(await r.text());
-    document.getElementById('modalEditNote').textContent = '삭제됐습니다';
+    document.getElementById('modalEditNote').textContent = 'ì‚­ì œëìŠµë‹ˆë‹¤';
     await loadAll();
     await _loadDayDetail(dateStr);
   } catch(e) {
-    alert('삭제 실패: ' + e.message);
+    alert('ì‚­ì œ ì‹¤íŒ¨: ' + e.message);
   }
 }
 
 async function deleteDaySales() {
   if (!_dayDetailDate) return;
-  if (!confirm(`${_dayDetailDate} 전체 판매 내역을 삭제하시겠습니까?`)) return;
+  if (!confirm(`${_dayDetailDate} ì „ì²´ íŒë§¤ ë‚´ì—­ì„ ì‚­ì œí•˜ì‹œê² ìŠµë‹ˆê¹Œ?`)) return;
   try {
     const r = await fetch(`${API}/api/stock/sales/${_dayDetailDate}`, { method: 'DELETE' });
     if (!r.ok) throw new Error(await r.text());
     const data = await loadAll();
     await _loadDayDetail(_dayDetailDate);
   } catch(e) {
-    alert('삭제 실패: ' + e.message);
+    alert('ì‚­ì œ ì‹¤íŒ¨: ' + e.message);
   }
 }
 
@@ -1415,7 +1422,7 @@ function showMonthPurchase(year, month) {
     const d = new Date(m.created_at);
     const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
     if (key !== monthStr) return;
-    const sup = m.supplier || '기타';
+    const sup = m.supplier || 'ê¸°íƒ€';
     const amt = m.quantity * (m.unit_cost || costMap[m.product_id] || 0);
     if (!grouped[sup]) grouped[sup] = { qty: 0, amt: 0 };
     grouped[sup].qty += m.quantity;
@@ -1426,8 +1433,8 @@ function showMonthPurchase(year, month) {
   const totalAmt = rows.reduce((s,[,r]) => s + r.amt, 0);
   const totalCnt = rows.reduce((s,[,r]) => s + r.qty, 0);
 
-  document.getElementById('modalTitle').textContent = `${year}년 ${month}월 매입 상세 (공급사별)`;
-  document.getElementById('modalCnt').textContent = totalCnt + '개';
+  document.getElementById('modalTitle').textContent = `${year}ë…„ ${month}ì›” ë§¤ìž… ìƒì„¸ (ê³µê¸‰ì‚¬ë³„)`;
+  document.getElementById('modalCnt').textContent = totalCnt + 'ê°œ';
   document.getElementById('modalAmt').textContent = '$' + totalAmt.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById('modalBody').innerHTML = rows.length
     ? rows.map(([sup, r]) => `<tr>
@@ -1435,7 +1442,7 @@ function showMonthPurchase(year, month) {
         <td>${r.qty}</td>
         <td>$${r.amt.toFixed(2)}</td>
       </tr>`).join('')
-    : '<tr><td colspan="3" style="text-align:center;color:var(--fg3);padding:20px">매입 내역 없음</td></tr>';
+    : '<tr><td colspan="3" style="text-align:center;color:var(--fg3);padding:20px">ë§¤ìž… ë‚´ì—­ ì—†ìŒ</td></tr>';
 
   document.getElementById('monthModal').classList.add('open');
 }
@@ -1449,7 +1456,7 @@ function selectYear(y) {
   renderAnnualChart();
 }
 
-// ── Bottom 5 ──────────────────────────────────────────
+// â”€â”€ Bottom 5 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderBot5() {
   const sorted = [...filteredProducts].sort((a, b) => a.stock - b.stock);
   const bot5   = sorted.slice(0, 5);
@@ -1469,7 +1476,7 @@ function renderBot5() {
   }).join('');
 }
 
-// ── BroadcastChannel live refresh ─────────────────────
+// â”€â”€ BroadcastChannel live refresh â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 new BroadcastChannel('inventory-update').onmessage = () => loadAll();
 
 loadAll();
