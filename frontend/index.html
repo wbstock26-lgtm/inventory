@@ -462,6 +462,14 @@ function localYM(dateStr) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 }
 
+// 발주의 실제 월 — delivery_date > order_date > created_at 순 우선
+function orderYM(o) {
+  const raw = o.delivery_date || o.order_date || o.created_at || '';
+  const d = new Date(raw.replace(/\//g, '-'));
+  if (isNaN(d.getTime())) return localYM(o.created_at);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+
 const BLUE   = '#5b7ec5';
 const BLUE_L = '#8aaad8';
 const ORANGE = '#e8a325';
@@ -916,8 +924,7 @@ function renderMonthlyCharts() {
   const supMap = {};
   let purchAmtFromOrders = 0, purchCntFromOrders = 0;
   allOrders.forEach(o => {
-    const d = new Date(o.created_at);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const key = orderYM(o);
     if (key !== curKey) return;
     const sup = o.supplier || '기타';
     const amt = o.total_amount || 0;
@@ -1109,9 +1116,10 @@ function renderAnnualChart() {
 
   // 매입: orders.total_amount 기준 (이번 달 매입금액 카드와 동일 방식)
   allOrders.forEach(o => {
-    const d = new Date(o.created_at);
-    if (d.getFullYear() !== _selectedYear) return;
-    inData[d.getMonth()] += o.total_amount || 0;
+    const ym = orderYM(o);
+    const [oy, om] = ym.split('-').map(Number);
+    if (oy !== _selectedYear) return;
+    inData[om - 1] += o.total_amount || 0;
   });
 
   // 매출: movements out + priceMap 기준
