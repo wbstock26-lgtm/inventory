@@ -29,6 +29,7 @@ echo.
 echo  브라우저가 자동으로 열려요. 이 창을 닫으면 웹 화면도 꺼져요.
 echo.
 ".venv\Scripts\python.exe" web_app.py
+if not errorlevel 1 goto end
 echo.
 echo [종료됨] 위에 오류가 보이면 그 내용을 복사해서 보내주세요.
 goto fail
@@ -43,3 +44,4 @@ rmdir /s /q .venv
 
 :fail
 pause
+:end

@@ -115,14 +115,32 @@ class Handler(BaseHTTPRequestHandler):
         sys.stdout.write("  " + (fmt % args) + "\n")
 
 
-def main():
-    url = f"http://{HOST}:{PORT}"
+def _ours(url: str) -> bool:
+    """그 주소에서 이 프로그램이 이미 돌고 있는지 확인"""
     try:
-        srv = ThreadingHTTPServer((HOST, PORT), Handler)
-    except OSError:  # 이미 켜져 있으면 브라우저만 엽니다
-        print(f"  이미 실행 중이에요 → {url}")
-        webbrowser.open(url)
-        return
+        from urllib.request import urlopen
+        with urlopen(url + "/", timeout=2) as r:
+            return "AI 차트 분석" in r.read().decode("utf-8", "ignore")
+    except Exception:
+        return False
+
+
+def main():
+    srv = None
+    for port in range(PORT, PORT + 30):
+        url = f"http://{HOST}:{port}"
+        try:
+            srv = ThreadingHTTPServer((HOST, port), Handler)
+            break
+        except OSError as e:
+            if _ours(url):  # 이미 켜져 있으면 브라우저만 엽니다
+                print(f"  이미 실행 중이에요 → {url}  (브라우저로 열어요)")
+                webbrowser.open(url)
+                return 0
+            print(f"  포트 {port} 을(를) 쓸 수 없어서 다음 포트를 시도해요 ({e.__class__.__name__})")
+    if srv is None:
+        print("  사용할 수 있는 포트를 찾지 못했어요.")
+        return 1
     print(f"\n  AI 차트 분석 웹 화면이 켜졌어요 → {url}\n  끄려면 이 창을 닫거나 Ctrl+C\n")
     if "--no-browser" not in sys.argv:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
@@ -130,7 +148,8 @@ def main():
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
