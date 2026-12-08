@@ -9,6 +9,7 @@ TradingView 알림까지 만들어 주는 MCP 도구입니다.
 | 전체 방향(상승/하락/횡보) + 판단(매수 검토/관망/비중 축소) + **이유** | `analyze_chart` |
 | 진입가·손절가·익절가, 포지션 크기, 손익비 | `risk_reward` |
 | 핵심 가격에 알림 거는 Pine Script 생성 (감시는 TradingView가 24시간) | `create_tradingview_alerts` |
+| 분석 결과를 **카드뉴스 6장**(차트·분석표·손익비·알림·요약)으로 디자인 | `create_visual_report` |
 
 > **알림은 Claude가 만들고, 감시는 TradingView가 합니다.**
 > TradingView는 외부 프로그램이 차트·알림을 직접 조작하는 공개 API를 제공하지 않습니다.
@@ -28,6 +29,7 @@ python -m venv .venv
 .venv\Scripts\python analyze.py BTCUSDT 4h --pine
 .venv\Scripts\python analyze.py NVDA 4h
 .venv\Scripts\python analyze.py KRW-BTC 1d
+.venv\Scripts\python analyze.py BTCUSDT 4h --html   # 카드뉴스 리포트를 브라우저로 열기
 ```
 
 ## 2. Claude Desktop에 연결
@@ -60,6 +62,7 @@ claude mcp add tradingview-analyst -- C:\경로\trading-analyst\.venv\Scripts\py
 - "왜 관망이야? 이유 설명해줘"
 - "진입 47,700, 손절 46,000, 익절 51,100이면 손익비랑 포지션 크기 계산해줘 (계좌 1만 달러, 리스크 1%)"
 - "매물대랑 이평선에 알림 걸어줘" → Pine Script가 `output/` 폴더에 저장됩니다
+- "BTC 4시간봉 카드뉴스로 만들어줘" → 슬라이드 6장짜리 HTML 리포트가 브라우저로 열립니다
 
 프롬프트 목록의 **trading_check** 를 고르면 분석 → 판단 → 손익비 → 알림을 한 번에 진행합니다.
 

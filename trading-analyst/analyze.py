@@ -9,6 +9,7 @@ p.add_argument("symbol")
 p.add_argument("interval", nargs="?", default="4h")
 p.add_argument("--csv")
 p.add_argument("--pine", action="store_true", help="알림용 Pine Script 파일도 저장")
+p.add_argument("--html", action="store_true", help="카드뉴스 스타일 분석 리포트(HTML) 저장 후 열기")
 args = p.parse_args()
 
 if args.csv:
@@ -23,3 +24,10 @@ if args.pine:
     f = out / f"alerts_{a.symbol}_{a.interval}.pine"
     f.write_text(ta.pine_script(a), encoding="utf-8")
     print(f"\nPine Script 저장: {f}")
+if args.html:
+    import webbrowser
+
+    import visual
+    f = visual.save(df, a, Path(__file__).parent / "output" / f"report_{a.symbol}_{a.interval}.html")
+    print(f"\n카드뉴스 리포트 저장: {f}")
+    webbrowser.open(f.resolve().as_uri())

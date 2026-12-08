@@ -67,6 +67,24 @@ def create_tradingview_alerts(symbol: str, interval: str = "4h", extra_levels: l
             f"```pinescript\n{code}```")
 
 
+@mcp.tool()
+def create_visual_report(symbol: str, interval: str = "4h", csv_path: str | None = None,
+                         open_browser: bool = True) -> str:
+    """분석 결과를 카드뉴스(슬라이드 6장) 스타일 HTML 리포트로 만들어 저장하고 브라우저로 엽니다.
+    차트·매물대·RSI 콜아웃, AI 분석표와 이유, 손익비 카드, 알림 카드, 지표 요약이 들어갑니다."""
+    import webbrowser
+
+    import visual
+    df, src = _load(symbol, interval, 500, csv_path)
+    a = ta.analyze(df, symbol.upper(), ta.normalize_interval(interval), src)
+    f = visual.save(df, a, OUT / f"report_{symbol.upper().replace(':', '_')}_{a.interval}.html")
+    if open_browser:
+        webbrowser.open(f.resolve().as_uri())
+    return (f"카드뉴스 리포트를 만들었어요 → {f}\n"
+            f"판단: {a.verdict} ({a.direction}) · 이유: {a.why}\n"
+            "브라우저에서 각 카드를 캡처하거나 Ctrl+P → PDF로 저장할 수 있어요.")
+
+
 @mcp.prompt()
 def trading_check(symbol: str = "BTCUSDT", interval: str = "4h") -> str:
     """차트 점검 → 판단 → 손익비 → 알림까지 한 번에"""
