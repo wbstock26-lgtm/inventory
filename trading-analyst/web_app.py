@@ -1,7 +1,7 @@
 """
 브라우저에서 쓰는 차트 분석 웹 화면 (추가 설치 없이 파이썬 기본 기능만 사용)
 
-    python web_app.py          → http://127.0.0.1:8765 이 열립니다
+    python web_app.py          → http://127.0.0.1:8877 이 열립니다
 """
 from __future__ import annotations
 
@@ -16,7 +16,9 @@ from urllib.parse import parse_qs, quote, urlparse
 import ta_core as ta
 import visual
 
-HOST, PORT = "127.0.0.1", 8765
+HOST = "127.0.0.1"
+# 8765는 회계장부·급여관리 프로그램이 쓰므로 차트 분석은 8877을 씁니다 (환경변수 CHART_PORT로 변경 가능)
+PORT = int(__import__("os").environ.get("CHART_PORT", "8877"))
 INTERVALS = ["15m", "1h", "4h", "1d", "1w"]
 QUICK = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "KRW-BTC", "NVDA", "TSLA", "AAPL", "005930.KS"]
 
