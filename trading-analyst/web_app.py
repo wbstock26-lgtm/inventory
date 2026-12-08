@@ -1,0 +1,136 @@
+"""
+브라우저에서 쓰는 차트 분석 웹 화면 (추가 설치 없이 파이썬 기본 기능만 사용)
+
+    python web_app.py          → http://127.0.0.1:8765 이 열립니다
+"""
+from __future__ import annotations
+
+import html
+import sys
+import threading
+import traceback
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, quote, urlparse
+
+import ta_core as ta
+import visual
+
+HOST, PORT = "127.0.0.1", 8765
+INTERVALS = ["15m", "1h", "4h", "1d", "1w"]
+QUICK = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "KRW-BTC", "NVDA", "TSLA", "AAPL", "005930.KS"]
+
+
+def form(symbol: str = "BTCUSDT", interval: str = "4h", compact: bool = False) -> str:
+    opts = "".join(f'<option value="{i}"{" selected" if i == interval else ""}>{i}</option>' for i in INTERVALS)
+    quick = "" if compact else '<div class="quick">' + "".join(
+        f'<a href="/report?symbol={quote(q)}&interval={interval}">{q}</a>' for q in QUICK) + "</div>"
+    return (f'<form action="/report" class="f{" c" if compact else ""}">'
+            f'<input name="symbol" value="{html.escape(symbol)}" placeholder="BTCUSDT, NVDA, KRW-BTC…" required>'
+            f'<select name="interval">{opts}</select><button>분석하기</button></form>{quick}')
+
+
+STYLE = """
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#e9f1fa;color:#111418}
+.f{display:flex;gap:10px}
+.f input{flex:1;font-size:22px;padding:14px 18px;border:2px solid #cfe3f3;border-radius:14px;outline:none}
+.f input:focus{border-color:#14a3ee}
+.f select,.f button{font-size:20px;padding:0 18px;border-radius:14px;border:2px solid #cfe3f3;background:#fff}
+.f button{background:#14a3ee;color:#fff;border:0;font-weight:800;cursor:pointer}
+.f.c input{font-size:16px;padding:8px 12px}.f.c select,.f.c button{font-size:15px;padding:0 12px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.quick a{background:#fff;border:2px solid #14a3ee;color:#14a3ee;text-decoration:none;font-weight:800;padding:6px 14px;border-radius:12px}
+.home{max-width:760px;margin:80px auto;background:#fff;border-radius:24px;padding:40px;box-shadow:0 10px 40px #0001}
+.home h1{font-size:44px;margin:0 0 6px}.home h2{color:#14a3ee;font-size:30px;margin:0 0 28px}
+.home p{color:#6b7684}
+.bar{position:fixed;left:0;right:0;top:0;z-index:9;background:#ffffffee;backdrop-filter:blur(6px);display:flex;gap:16px;align-items:center;
+  padding:10px 20px;box-shadow:0 2px 12px #0001}
+.bar a{color:#14a3ee;font-weight:800;text-decoration:none;white-space:nowrap}
+.bar form{flex:1;max-width:560px}
+@media print{.bar{display:none!important}}
+.err{max-width:760px;margin:60px auto;background:#fff;border-radius:20px;padding:30px;border:2px solid #ef4f5f}
+.err pre{white-space:pre-wrap;color:#6b7684;font-size:13px}
+.wait{position:fixed;inset:0;background:#e9f1facc;display:none;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#14a3ee}
+"""
+WAIT = ('<div class="wait" id="w">분석 중…</div><script>document.querySelectorAll("form,.quick a").forEach(e=>'
+        'e.addEventListener(e.tagName=="FORM"?"submit":"click",()=>document.getElementById("w").style.display="flex"))</script>')
+
+
+def page(body: str, title: str = "AI 차트 분석") -> str:
+    return (f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>{html.escape(title)}</title>'
+            f'<style>{STYLE}</style></head><body>{body}{WAIT}</body></html>')
+
+
+def home() -> str:
+    return page('<div class="home"><h1>AI 차트 분석</h1><h2>종목을 넣으면 카드뉴스로 분석해요</h2>'
+                + form() + '<p>코인: BTCUSDT · ETHUSDT (바이낸스), KRW-BTC (업비트) / 주식: NVDA · AAPL · 005930.KS (야후)</p>'
+                '<p>예시 화면이며 투자 권유가 아닙니다.</p></div>')
+
+
+def analyze(symbol: str, interval: str):
+    df, src = ta.fetch(symbol, interval)
+    return df, ta.analyze(df, symbol.upper(), ta.normalize_interval(interval), src)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, body: str, ctype="text/html; charset=utf-8", status=200, headers=None):
+        data = body.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        symbol = q.get("symbol", "BTCUSDT").strip() or "BTCUSDT"
+        interval = q.get("interval", "4h")
+        try:
+            if u.path == "/":
+                return self.send(home())
+            if u.path == "/report":
+                df, a = analyze(symbol, interval)
+                rep = visual.render(df, a)
+                bar = (f'<style>{STYLE} body{{padding-top:100px!important}}</style><div class="bar"><a href="/">← 처음</a>{form(symbol, a.interval, True)}'
+                       f'<a href="/pine?symbol={quote(symbol)}&interval={a.interval}">🔔 알림 스크립트 받기</a>'
+                       f'<a href="#" onclick="print();return false">PDF 저장</a></div>{WAIT}')
+                return self.send(rep.replace("<body>", "<body>" + bar, 1))
+            if u.path == "/pine":
+                df, a = analyze(symbol, interval)
+                name = f"alerts_{a.symbol.replace(':', '_')}_{a.interval}.pine"
+                return self.send(ta.pine_script(a), "text/plain; charset=utf-8",
+                                 headers={"Content-Disposition": f'attachment; filename="{name}"'})
+            return self.send(page("<div class='err'>페이지가 없습니다. <a href='/'>처음으로</a></div>"), status=404)
+        except Exception as e:  # 화면에 오류를 보여줍니다
+            msg = html.escape(f"{type(e).__name__}: {e}")
+            self.send(page(f"<div class='err'><h2>분석하지 못했어요</h2><p>{msg}</p>"
+                           f"<p>종목 이름(예: BTCUSDT, NVDA, KRW-BTC)과 인터넷 연결을 확인해 주세요.</p>"
+                           f"<p><a href='/'>← 처음으로</a></p><pre>{html.escape(traceback.format_exc())}</pre></div>"), status=500)
+
+    def log_message(self, fmt, *args):
+        sys.stdout.write("  " + (fmt % args) + "\n")
+
+
+def main():
+    url = f"http://{HOST}:{PORT}"
+    try:
+        srv = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError:  # 이미 켜져 있으면 브라우저만 엽니다
+        print(f"  이미 실행 중이에요 → {url}")
+        webbrowser.open(url)
+        return
+    print(f"\n  AI 차트 분석 웹 화면이 켜졌어요 → {url}\n  끄려면 이 창을 닫거나 Ctrl+C\n")
+    if "--no-browser" not in sys.argv:
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
