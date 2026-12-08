@@ -312,22 +312,34 @@ def slide_risk(df, a, total):
     p = a.plan
     ch = Chart(df, 540, 700, 70, pad=(10, 10, 20, 20), extra_prices=[p["stop"], p["target"]])
     ch.candles()
-    ys = {"t": ch.y(p["target"]) - 8, "e": ch.y(p["entry"]) - 8, "s": ch.y(p["stop"]) + 30}
-    if ys["s"] - ys["e"] < 36:
-        ys["e"] = ys["s"] - 36
+    # 라벨이 겹치지 않게 위에서부터 36px 이상 띄웁니다
+    order = sorted([("t", p["target"]), ("e", p["entry"]), ("s", p["stop"])], key=lambda kv: -kv[1])
+    ys, last = {}, -1e9
+    for k, v in order:
+        ys[k] = max(ch.y(v) - 8, last + 36)
+        last = ys[k]
     ch.hline(p["target"], "#18b26b", f"익절가 {ta.fmt(p['target'])}", label_y=ys["t"])
     ch.hline(p["entry"], BLUE, f"진입가 {ta.fmt(p['entry'])}", label_y=ys["e"])
     ch.hline(p["stop"], DN, f"손절가 {ta.fmt(p['stop'])}", label_y=ys["s"])
-    unit = ta._base(a.symbol) if ta.is_crypto(a.symbol) else "주"
-    rows = [("target", "진입가", ta.fmt(p["entry"]), BLUE), ("shield", "손절가", ta.fmt(p["stop"]), DN),
-            ("target", "익절가", ta.fmt(p["target"]), "#18b26b"),
-            ("calc", "포지션 크기", f"{p['size']:.4g} {unit}", BLUE),
-            ("shield", f"거래당 리스크<small>(계좌 {ta.fmt(p['account'])})</small>", ta.fmt(p["risk_amount"]), "#8a4dff"),
-            ("calc", "리스크 비율", f"{p['risk_pct']:.2f}%", "#ff8a1f")]
+    crypto = ta.is_crypto(a.symbol)
+    unit = ta._base(a.symbol) if crypto else "주"
+    auto = p.get("auto", {})
+    tagged = lambda k, v: f"{v} (자동)" if auto.get(k) else v
+    rows = [("target", "진입가", tagged("entry", ta.fmt(p["entry"])), BLUE),
+            ("shield", "손절가", tagged("stop", ta.fmt(p["stop"])), DN),
+            ("target", "익절가", tagged("target", ta.fmt(p["target"])), "#18b26b"),
+            ("calc", f"포지션 크기<small>약 {ta.fmt(p['notional'])}어치</small>", f"{p['size']:.4g} {unit}", BLUE)]
+    if not crypto:
+        note = f"손절 시 손실 {ta.fmt(p['whole_risk'])}" if p["whole"] else "이 리스크로는 1주도 살 수 없어요"
+        rows.append(("calc", f"실제 주문 (정수)<small>{note}</small>", f"{p['whole']} 주", BLUE))
+    rows += [("shield", f"거래당 리스크<small>(계좌 {ta.fmt(p['account'])})</small>", ta.fmt(p["risk_amount"]), "#8a4dff"),
+             ("calc", "리스크 비율", f"{p['risk_pct']:.2f}%", "#ff8a1f")]
     table = "".join(f'<div class="row">{icon(ic, 34, col)}<span>{k}</span><b style="color:{col}">{esc(v)}</b></div>'
                     for ic, k, v, col in rows)
-    panel = (f'<div class="panel"><div class="ph">{icon("calc", 40)}<b>리스크 계산 예시</b></div>{table}'
-             f'<div class="rr"><span>손익비</span><b>1 : {p["rr"]:.0f}</b></div></div>')
+    custom = not all(auto.values()) or p["account"] != 10_000 or p["risk_pct"] != 1.0
+    rr_txt = f"{p['rr']:.0f}" if abs(p["rr"] - round(p["rr"])) < 0.05 else f"{p['rr']:.2f}"
+    panel = (f'<div class="panel"><div class="ph">{icon("calc", 40)}<b>{"리스크 계산" if custom else "리스크 계산 예시"}</b></div>{table}'
+             f'<div class="rr"><span>손익비</span><b>1 : {rr_txt}</b></div></div>')
     return (header(4, total, "손익비를 계산합니다", "매매의 이유를 만들어요")
             + f'<div class="split"><div class="light">{ch.svg()}</div>{panel}</div>'
             + flow([("calc", "계산"), ("shield", "보호"), ("rocket", "실행")]) + footer("계산 예시이며 투자 권유가 아닙니다"))
@@ -414,7 +426,7 @@ svg text{{font-family:{FONT}}}
 .ph{{display:flex;align-items:center;gap:10px;margin-bottom:10px}} .ph b{{font-size:34px;font-weight:900}}
 .dir{{display:flex;justify-content:space-between;align-items:center;border-radius:12px;padding:12px 16px;margin-bottom:6px}}
 .dir span{{font-size:24px;font-weight:800}} .dir em{{font-style:normal;color:#fff;font-weight:800;font-size:22px;padding:4px 14px;border-radius:8px}}
-.row{{display:flex;align-items:center;gap:10px;border-bottom:1px solid #edf1f5;padding:14px 4px}}
+.row{{display:flex;align-items:center;gap:10px;border-bottom:1px solid #edf1f5;padding:12px 4px}}
 .row span{{font-size:22px;font-weight:800;flex:1}} .row span small{{display:block;font-size:16px;font-weight:500;color:#6b7684}}
 .row b{{font-size:24px;font-weight:700}}
 .why{{background:#e8f5fd;border:1px solid #bfe3f8;border-radius:14px;padding:16px;margin-top:12px}}

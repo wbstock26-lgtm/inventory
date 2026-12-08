@@ -11,6 +11,7 @@ import threading
 import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, quote, urlparse
 
 import ta_core as ta
@@ -32,6 +33,49 @@ def form(symbol: str = "BTCUSDT", interval: str = "4h", compact: bool = False) -
             f'<select name="interval">{opts}</select><button>분석하기</button></form>{quick}')
 
 
+RISK_KEYS = ("account", "risk", "rr")  # 쿠키에 기억해 두는 값
+
+
+def num(v) -> float | None:
+    """'10,000' 같은 입력을 숫자로. 비어 있으면 None"""
+    if v is None:
+        return None
+    v = str(v).replace(",", "").replace("%", "").strip()
+    if not v:
+        return None
+    x = float(v)
+    if not x > 0:
+        raise ValueError(f"0보다 큰 숫자를 넣어 주세요: {v}")
+    return x
+
+
+def risk_form(symbol: str, interval: str, p: dict, rr: float) -> str:
+    """분석 화면 위쪽: 종목 + 리스크 입력 칸 (한 폼)"""
+    opts = "".join(f'<option value="{i}"{" selected" if i == interval else ""}>{i}</option>' for i in INTERVALS)
+    auto = p.get("auto", {})
+
+    def field(name, label, value, ph="", w=110, suffix=""):
+        v = "" if value is None else (f"{value:g}" if isinstance(value, float) else str(value))
+        return (f'<label>{label}<input name="{name}" value="{html.escape(v)}" placeholder="{html.escape(ph)}" '
+                f'inputmode="decimal" style="width:{w}px">{suffix}</label>')
+
+    return (f'<form action="/report" class="rf" id="rf" data-symbol="{html.escape(symbol)}">'
+            f'<div class="r1"><input name="symbol" value="{html.escape(symbol)}" class="symin" required>'
+            f'<select name="interval">{opts}</select><button>분석하기</button></div>'
+            f'<div class="r2"><b>💰 리스크</b>'
+            + field("account", "계좌", p["account"], "10000", 100)
+            + field("risk", "리스크", p["risk_pct"], "1", 60, "%")
+            + field("entry", "진입가", None if auto.get("entry") else p["entry"], f"자동 {ta.fmt(p['entry'])}", 105)
+            + field("stop", "손절가", None if auto.get("stop") else p["stop"], f"자동 {ta.fmt(p['stop'])}", 105)
+            + field("target", "익절가", None if auto.get("target") else p["target"], f"자동 {ta.fmt(p['target'])}", 105)
+            + field("rr", "손익비 1:", rr, "2", 50)
+            + '<button>다시 계산</button><a href="#" onclick="return clr()">자동으로</a></div></form>'
+            '<script>const rf=document.getElementById("rf");'
+            'rf.addEventListener("submit",()=>{if(rf.symbol.value.trim().toUpperCase()!==rf.dataset.symbol.toUpperCase())'
+            '["entry","stop","target"].forEach(n=>rf[n].value="")});'
+            'function clr(){["entry","stop","target"].forEach(n=>rf[n].value="");rf.submit();return false}</script>')
+
+
 STYLE = """
 *{box-sizing:border-box}
 body{margin:0;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#e9f1fa;color:#111418}
@@ -50,6 +94,13 @@ body{margin:0;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',san
   padding:10px 20px;box-shadow:0 2px 12px #0001}
 .bar a{color:#14a3ee;font-weight:800;text-decoration:none;white-space:nowrap}
 .bar form{flex:1;max-width:560px}
+.bar:has(.rf){align-items:flex-start;padding:12px 20px}
+.rf{flex:1;display:flex;flex-direction:column;gap:8px;max-width:none!important}
+.rf .r1,.rf .r2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rf input,.rf select{font-size:15px;padding:6px 10px;border:2px solid #cfe3f3;border-radius:10px;background:#fff}
+.rf .symin{width:200px}.rf button{font-size:15px;padding:7px 14px;border-radius:10px;border:0;background:#14a3ee;color:#fff;font-weight:800;cursor:pointer}
+.rf label{display:flex;align-items:center;gap:4px;font-size:14px;color:#4a5563;font-weight:700}
+.rf .r2 b{font-size:15px;margin-right:4px}.rf .r2 a{font-size:14px}
 @media print{.bar{display:none!important}}
 .err{max-width:760px;margin:60px auto;background:#fff;border-radius:20px;padding:30px;border:2px solid #ef4f5f}
 .err pre{white-space:pre-wrap;color:#6b7684;font-size:13px}
@@ -81,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        for k, v in (headers or {}).items():
+        for k, v in (headers.items() if isinstance(headers, dict) else headers or []):
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
@@ -95,18 +146,35 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/":
                 return self.send(home())
             if u.path == "/report":
+                # 계좌·리스크·손익비는 입력값 → 없으면 지난번 값(쿠키) → 없으면 기본값
+                ck = SimpleCookie(self.headers.get("Cookie", ""))
+                saved = {k: ck[k].value for k in RISK_KEYS if k in ck}
+                pick = lambda k: q[k] if k in q else saved.get(k)
+                account = num(pick("account")) or 10_000
+                risk = num(pick("risk")) or 1.0
+                rr = num(pick("rr")) or 2.0
+                if risk > 100:
+                    raise ValueError("리스크 비율은 100% 이하로 넣어 주세요")
                 df, a = analyze(symbol, interval)
+                a.plan = ta.make_plan(df, a.price, a.vp.get("resistance"), account, risk,
+                                      num(q.get("entry")), num(q.get("stop")), num(q.get("target")), rr)
                 rep = visual.render(df, a)
-                bar = (f'<style>{STYLE} body{{padding-top:100px!important}}</style><div class="bar"><a href="/">← 처음</a>{form(symbol, a.interval, True)}'
+                bar = (f'<style>{STYLE} body{{padding-top:120px!important}}</style><div class="bar"><a href="/">← 처음</a>'
+                       f'{risk_form(symbol, a.interval, a.plan, rr)}'
                        f'<a href="/pine?symbol={quote(symbol)}&interval={a.interval}">🔔 알림 스크립트 받기</a>'
                        f'<a href="#" onclick="print();return false">PDF 저장</a></div>{WAIT}')
-                return self.send(rep.replace("<body>", "<body>" + bar, 1))
+                hdrs = [("Set-Cookie", f"{k}={v:g}; Path=/; Max-Age=31536000")
+                        for k, v in (("account", account), ("risk", risk), ("rr", rr))]
+                return self.send(rep.replace("<body>", "<body>" + bar, 1), headers=hdrs)
             if u.path == "/pine":
                 df, a = analyze(symbol, interval)
                 name = f"alerts_{a.symbol.replace(':', '_')}_{a.interval}.pine"
                 return self.send(ta.pine_script(a), "text/plain; charset=utf-8",
                                  headers={"Content-Disposition": f'attachment; filename="{name}"'})
             return self.send(page("<div class='err'>페이지가 없습니다. <a href='/'>처음으로</a></div>"), status=404)
+        except ValueError as e:
+            self.send(page(f"<div class='err'><h2>입력값을 확인해 주세요</h2><p>{html.escape(str(e))}</p>"
+                           "<p><a href='javascript:history.back()'>← 돌아가기</a></p></div>"), status=400)
         except Exception as e:  # 화면에 오류를 보여줍니다
             msg = html.escape(f"{type(e).__name__}: {e}")
             self.send(page(f"<div class='err'><h2>분석하지 못했어요</h2><p>{msg}</p>"

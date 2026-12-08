@@ -430,16 +430,33 @@ def risk_reward(entry: float, stop: float, target: float | None = None, rr: floa
             "account": account, "risk_pct": risk_pct}
 
 
-def suggest_plan(df: pd.DataFrame, price: float, res: dict | None, rr: float = 2.0) -> dict:
-    """최근 20봉 저점 - 0.25ATR 을 손절로 잡는 예시 계획"""
-    a = float(atr(df).iloc[-1])
-    stop = max(float(df["low"].tail(10).min()) - 0.25 * a, price - 2 * a)
-    stop = nice(stop if stop < price else price - a)
-    entry = nice(price)
-    p = risk_reward(entry, stop, rr=rr)
-    p["target"] = nice(p["target"])
+def make_plan(df: pd.DataFrame, price: float, res: dict | None, account: float = 10_000, risk_pct: float = 1.0,
+              entry: float | None = None, stop: float | None = None, target: float | None = None,
+              rr: float = 2.0) -> dict:
+    """손익비 계획. 비워 둔 값은 자동으로 채웁니다.
+    자동 진입가 = 현재가, 자동 손절가 = 최근 10봉 저점 - 0.25ATR (진입가에서 최대 2ATR), 자동 익절가 = 손익비 rr"""
+    auto = {"entry": entry is None, "stop": stop is None, "target": target is None}
+    if entry is None:
+        entry = nice(price)
+    if stop is None:
+        a = float(atr(df).iloc[-1])
+        stop = max(float(df["low"].tail(10).min()) - 0.25 * a, entry - 2 * a)
+        stop = nice(stop if stop < entry else entry - a)
+    p = risk_reward(entry, stop, target, rr, account, risk_pct)
+    if auto["target"]:
+        p["target"] = nice(p["target"])
+        p["rr"] = abs(p["target"] - entry) / abs(entry - stop)
+        p["target_pct"] = abs(p["target"] - entry) / entry * 100
+        p["reward_amount"] = p["size"] * abs(p["target"] - entry)
+    p["whole"] = math.floor(p["size"])
+    p["whole_risk"] = p["whole"] * abs(entry - stop)
+    p["auto"] = auto
     p["next_resistance"] = res["low"] if res else None
     return p
+
+
+def suggest_plan(df: pd.DataFrame, price: float, res: dict | None, rr: float = 2.0) -> dict:
+    return make_plan(df, price, res, rr=rr)
 
 
 def plan_text(p: dict, unit: str = "") -> str:
