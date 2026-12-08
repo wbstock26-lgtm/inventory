@@ -8,6 +8,7 @@ from __future__ import annotations
 import html
 import sys
 import threading
+import time
 import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +21,13 @@ import visual
 HOST = "127.0.0.1"
 # 8765는 회계장부·급여관리 프로그램이 쓰므로 차트 분석은 8877을 씁니다 (환경변수 CHART_PORT로 변경 가능)
 PORT = int(__import__("os").environ.get("CHART_PORT", "8877"))
+import hashlib
+from pathlib import Path
+
+# 코드가 바뀌면 값이 달라집니다. 예전 버전 서버가 켜져 있으면 새 버전으로 바꿔 켜는 데 씁니다
+VERSION = hashlib.sha1(b"".join((Path(__file__).parent / f).read_bytes()
+                                for f in ("web_app.py", "visual.py", "ta_core.py"))).hexdigest()[:12]
+SERVER = None
 INTERVALS = ["15m", "1h", "4h", "1d", "1w"]
 QUICK = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "KRW-BTC", "NVDA", "TSLA", "AAPL", "005930.KS"]
 
@@ -118,6 +126,7 @@ def page(body: str, title: str = "AI 차트 분석") -> str:
 def home() -> str:
     return page('<div class="home"><h1>AI 차트 분석</h1><h2>종목을 넣으면 카드뉴스로 분석해요</h2>'
                 + form() + '<p>코인: BTCUSDT · ETHUSDT (바이낸스), KRW-BTC (업비트) / 주식: NVDA · AAPL · 005930.KS (야후)</p>'
+                '<p>💰 분석 결과 화면 맨 위에서 계좌 금액·리스크 %·진입가·손절가를 입력할 수 있어요.</p>'
                 '<p>예시 화면이며 투자 권유가 아닙니다.</p></div>')
 
 
@@ -132,6 +141,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
         for k, v in (headers.items() if isinstance(headers, dict) else headers or []):
             self.send_header(k, v)
         self.end_headers()
@@ -143,6 +153,12 @@ class Handler(BaseHTTPRequestHandler):
         symbol = q.get("symbol", "BTCUSDT").strip() or "BTCUSDT"
         interval = q.get("interval", "4h")
         try:
+            if u.path == "/__version":
+                return self.send(VERSION, "text/plain")
+            if u.path == "/__shutdown":
+                self.send("bye", "text/plain")
+                threading.Thread(target=SERVER.shutdown, daemon=True).start()
+                return
             if u.path == "/":
                 return self.send(home())
             if u.path == "/report":
@@ -185,32 +201,45 @@ class Handler(BaseHTTPRequestHandler):
         sys.stdout.write("  " + (fmt % args) + "\n")
 
 
-def _ours(url: str) -> bool:
-    """그 주소에서 이 프로그램이 이미 돌고 있는지 확인"""
+def _get(url: str) -> str | None:
     try:
         from urllib.request import urlopen
-        with urlopen(url + "/", timeout=2) as r:
-            return "AI 차트 분석" in r.read().decode("utf-8", "ignore")
+        with urlopen(url, timeout=2) as r:
+            return r.read().decode("utf-8", "ignore")
     except Exception:
-        return False
+        return None
 
 
 def main():
-    srv = None
-    for port in range(PORT, PORT + 30):
+    global SERVER
+    srv, port = None, PORT
+    while port < PORT + 30 and srv is None:
         url = f"http://{HOST}:{port}"
         try:
             srv = ThreadingHTTPServer((HOST, port), Handler)
             break
         except OSError as e:
-            if _ours(url):  # 이미 켜져 있으면 브라우저만 엽니다
-                print(f"  이미 실행 중이에요 → {url}  (브라우저로 열어요)")
-                webbrowser.open(url)
-                return 0
-            print(f"  포트 {port} 을(를) 쓸 수 없어서 다음 포트를 시도해요 ({e.__class__.__name__})")
+            home_html = _get(url + "/") or ""
+            if "AI 차트 분석" not in home_html:
+                print(f"  포트 {port} 을(를) 다른 프로그램이 쓰고 있어서 다음 포트를 시도해요 ({e.__class__.__name__})")
+            else:
+                ver = _get(url + "/__version")
+                if ver == VERSION:  # 같은 버전이 이미 켜져 있으면 브라우저만 엽니다
+                    print(f"  이미 실행 중이에요 → {url}  (브라우저로 열어요)")
+                    if "--no-browser" not in sys.argv:
+                        webbrowser.open(url)
+                    return 0
+                if ver is not None:  # 예전 버전이 켜져 있으면 끄고 그 자리에 새로 켭니다
+                    print("  예전 버전이 켜져 있어서 끄고 새 버전으로 다시 켜요…")
+                    _get(url + "/__shutdown")
+                    time.sleep(1.5)
+                    continue
+                print(f"  {url} 에 아주 예전 버전이 켜져 있어요. 그 검은 창을 닫아 주세요. 지금은 다음 포트로 켤게요.")
+        port += 1
     if srv is None:
         print("  사용할 수 있는 포트를 찾지 못했어요.")
         return 1
+    SERVER = srv
     print(f"\n  AI 차트 분석 웹 화면이 켜졌어요 → {url}\n  끄려면 이 창을 닫거나 Ctrl+C\n")
     if "--no-browser" not in sys.argv:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
