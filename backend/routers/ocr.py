@@ -273,7 +273,7 @@ async def ocr_image(
     print(f"[OCR image] raw_text_len={len(raw_text)}, words={len(words)}, ocr_lines={len(ocr_lines)}")
     for i, ln in enumerate(ocr_lines):
         print(f"[OCR line {i:03d}] {repr(' '.join(w['text'] for w in ln))}")
-    rows = _group_by_y_gap(words, y_gap=15)
+    rows = _group_by_y_gap(words, y_gap=30)
     print(f"[OCR image] rows after y_gap grouping: {len(rows)}")
     for i, r in enumerate(rows):
         print(f"[OCR row  {i:03d}] {repr(' '.join(w['text'] for w in r))}")

@@ -635,10 +635,11 @@ async function handleImageFile(file) {
     bar.style.width = '100%';
     setTimeout(() => { prog.style.display = 'none'; }, 400);
 
-    // 백엔드 OCR 결과 vs 프론트엔드 텍스트 파서 — 더 많은 쪽 사용
+    // 백엔드 OCR 결과 우선 (y좌표 기반 행 재구성 → 멀티컬럼 영수증에 강건)
+    // 백엔드 결과가 없을 때만 프론트엔드 텍스트 파서 폴백
     const ocrItems    = data.items.map(i => ({ upc: i.upc, name: i.name, qty: i.qty, amount: i.amount, cost2: 0 }));
-    const textItems   = parseGtiText(data.raw_text);
-    const bestItems   = textItems.length > ocrItems.length ? textItems : ocrItems;
+    const textItems   = ocrItems.length > 0 ? [] : parseGtiText(data.raw_text);
+    const bestItems   = ocrItems.length > 0 ? ocrItems : textItems;
 
     if (!bestItems.length) {
       // OCR 원문을 텍스트 탭에 복사하고 details 패널 자동 열기
