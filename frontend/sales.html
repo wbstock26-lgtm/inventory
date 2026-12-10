@@ -654,6 +654,17 @@ async function handleImageFile(file) {
     }
     status.style.color = '';
 
+    // UPC 없는 항목: 단가로 인벤토리에서 1:1 매칭 시도
+    bestItems.forEach(item => {
+      if (item.upc || !item.amount || !item.qty) return;
+      const unitPrice = item.amount / item.qty;
+      const matches = inventory.filter(x => x.price > 0 && Math.abs(x.price - unitPrice) < 0.02);
+      if (matches.length === 1) {
+        item.upc  = matches[0].barcode;
+        item.name = matches[0].name;
+      }
+    });
+
     previewItems = bestItems;
     renderPreview();
     dropZone.classList.add('loaded');

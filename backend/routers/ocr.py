@@ -276,12 +276,15 @@ async def ocr_image(
         elif pil_img.mode != 'RGB':
             pil_img = pil_img.convert('RGB')
 
-        # Windows OCR 감지율 향상: 2x 업스케일 + 대비 강화
+        # Windows OCR 감지율 향상: 그레이스케일 정규화 → 2x 업스케일 → 대비 강화
+        from PIL import ImageEnhance, ImageOps
+        # autocontrast: 줄무늬 배경 등 불균일한 명도 정규화
+        gray = ImageOps.autocontrast(pil_img.convert('L'), cutoff=2)
+        pil_img = gray.convert('RGB')
         new_size = (pil_img.width * 2, pil_img.height * 2)
         pil_img = pil_img.resize(new_size, Image.LANCZOS)
-        from PIL import ImageEnhance
-        pil_img = ImageEnhance.Contrast(pil_img).enhance(1.5)
-        print(f"[OCR image] upscaled to {new_size} + contrast 1.5x")
+        pil_img = ImageEnhance.Contrast(pil_img).enhance(2.0)
+        print(f"[OCR image] upscaled to {new_size} + autocontrast + contrast 2.0x")
 
         buf = _io.BytesIO()
         pil_img.save(buf, format='PNG')
