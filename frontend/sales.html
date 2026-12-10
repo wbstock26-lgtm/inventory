@@ -509,40 +509,28 @@ function switchTab(name) {
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 
-function _extractAndHandle(dt) {
+// fileInput이 dropZone 전체를 덮고 있으므로 모든 drag 이벤트를 fileInput에서 직접 처리
+fileInput.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('drag-over');
+});
+fileInput.addEventListener('dragleave', () => {
+  dropZone.classList.remove('drag-over');
+});
+fileInput.addEventListener('drop', e => {
+  e.preventDefault(); // 브라우저 기본 처리(파일 열기 등) 방지
+  dropZone.classList.remove('drag-over');
+  const dt = e.dataTransfer;
   if (dt.files && dt.files.length > 0) {
-    handleAnyFile(dt.files[0]); return;
-  }
-  for (const item of dt.items || []) {
-    if (item.type.startsWith('image/')) {
-      const f = item.getAsFile();
-      if (f) { handleAnyFile(f); return; }
+    handleAnyFile(dt.files[0]);
+  } else {
+    for (const item of dt.items || []) {
+      if (item.type.startsWith('image/')) {
+        const f = item.getAsFile();
+        if (f) { handleAnyFile(f); return; }
+      }
     }
   }
-}
-
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-dropZone.addEventListener('dragleave', e => {
-  if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over');
-});
-
-// fileInput에 직접 붙임: 파일 drop → stopPropagation(onchange가 처리), 비트맵 → 직접 처리
-fileInput.addEventListener('dragover', e => e.preventDefault());
-fileInput.addEventListener('drop', e => {
-  dropZone.classList.remove('drag-over');
-  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-    e.stopPropagation(); // dropZone의 drop으로 버블 안 되게 (onchange가 처리)
-    return;
-  }
-  e.preventDefault();
-  _extractAndHandle(e.dataTransfer);
-});
-
-// dropZone div에도 붙임 (fileInput 바깥 영역 drop 시 폴백)
-dropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropZone.classList.remove('drag-over');
-  _extractAndHandle(e.dataTransfer);
 });
 
 // ── Ctrl+V 클립보드 이미지 붙여넣기 ───────────────────
