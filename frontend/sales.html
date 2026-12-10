@@ -754,7 +754,7 @@ async function init() {
   // 전일로 날짜 설정
   setYesterday();
   try {
-    inventory = await fetch(`${API_BASE}/api/products?limit=500`).then(r => r.json());
+    inventory = await fetch(`${API_BASE}/api/products?limit=5000`).then(r => r.json());
     dot.textContent = '● 서버 연결됨';
     dot.style.color = 'var(--green)';
   } catch {
@@ -1119,7 +1119,7 @@ async function submitSales() {
     showToast(msg, 'success');
 
     // 인벤토리 갱신
-    inventory = await fetch(`${API_BASE}/api/products?limit=500`).then(r => r.json());
+    inventory = await fetch(`${API_BASE}/api/products?limit=5000`).then(r => r.json());
 
   } catch (err) {
     showToast('❌ ' + err.message, 'error');
