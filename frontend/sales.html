@@ -489,7 +489,9 @@ body { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; background:
 <script>
 const API_BASE = '';
 const bc = new BroadcastChannel('inventory-update');
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 let previewItems = [];   // {upc, name, qty, amount}
 let manualItems  = [];
@@ -509,31 +511,30 @@ function switchTab(name) {
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 
-// 클릭 → 파일 선택 다이얼로그 (input이 숨겨져 있으므로 직접 trigger)
-dropZone.addEventListener('click', () => fileInput.click());
+if (dropZone) {
+  dropZone.addEventListener('click', () => fileInput && fileInput.click());
 
-dropZone.addEventListener('dragover', e => {
-  e.preventDefault();
-  dropZone.classList.add('drag-over');
-});
-dropZone.addEventListener('dragleave', e => {
-  if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over');
-});
-dropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropZone.classList.remove('drag-over');
-  const dt = e.dataTransfer;
-  if (dt.files && dt.files.length > 0) {
-    handleAnyFile(dt.files[0]);
-  } else {
-    for (const item of dt.items || []) {
-      if (item.type.startsWith('image/')) {
-        const f = item.getAsFile();
-        if (f) { handleAnyFile(f); return; }
+  dropZone.addEventListener('dragenter', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', e => {
+    if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over');
+  });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const dt = e.dataTransfer;
+    if (dt.files && dt.files.length > 0) {
+      handleAnyFile(dt.files[0]);
+    } else {
+      for (const item of dt.items || []) {
+        if (item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) { handleAnyFile(f); return; }
+        }
       }
     }
-  }
-});
+  });
+}
 
 // ── Ctrl+V 클립보드 이미지 붙여넣기 ───────────────────
 document.addEventListener('paste', e => {

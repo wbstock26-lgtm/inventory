@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Drag Test</title>
+<style>
+body { font-family: sans-serif; padding: 20px; }
+#zone {
+  border: 2px dashed #888;
+  border-radius: 8px;
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 16px;
+  user-select: none;
+}
+#zone.over { border-color: blue; background: #e0f0ff; }
+#log { margin-top: 20px; font-size: 13px; font-family: monospace; }
+.ok { color: green; } .err { color: red; }
+</style>
+</head>
+<body>
+<h2>Drag &amp; Drop 테스트</h2>
+<div id="zone">여기에 파일을 드래그하거나 클릭해서 선택</div>
+<div id="log"></div>
+
+<input type="file" id="fi" style="display:none" accept="image/*,.pdf">
+
+<script>
+const zone = document.getElementById('zone');
+const fi = document.getElementById('fi');
+const log = document.getElementById('log');
+
+function addLog(msg, cls) {
+  const p = document.createElement('p');
+  p.className = cls || '';
+  p.textContent = new Date().toLocaleTimeString() + ' ' + msg;
+  log.prepend(p);
+}
+
+zone.addEventListener('click', () => { addLog('click → fileInput.click()'); fi.click(); });
+fi.addEventListener('change', e => {
+  if (fi.files[0]) addLog('파일 선택됨: ' + fi.files[0].name + ' (' + fi.files[0].type + ')', 'ok');
+});
+
+zone.addEventListener('dragenter', e => { e.preventDefault(); addLog('dragenter'); zone.classList.add('over'); });
+zone.addEventListener('dragover', e => { e.preventDefault(); });
+zone.addEventListener('dragleave', e => {
+  if (!zone.contains(e.relatedTarget)) { zone.classList.remove('over'); addLog('dragleave (window 밖)'); }
+});
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('over');
+  const dt = e.dataTransfer;
+  addLog('drop! files=' + dt.files.length + ' items=' + dt.items.length, 'ok');
+  if (dt.files.length > 0) {
+    const f = dt.files[0];
+    addLog('  → files[0]: ' + f.name + ' type=' + f.type + ' size=' + f.size, 'ok');
+  }
+  for (const item of dt.items || []) {
+    addLog('  → item: kind=' + item.kind + ' type=' + item.type);
+    if (item.kind === 'file') {
+      const f = item.getAsFile();
+      if (f) addLog('    getAsFile: ' + f.name + ' size=' + f.size, 'ok');
+    }
+  }
+  if (dt.files.length === 0 && dt.items.length === 0) {
+    addLog('  → 파일/아이템 없음!', 'err');
+  }
+});
+</script>
+</body>
+</html>
