@@ -793,7 +793,17 @@ function findByBarcode(upc) {
   // 4) 뒤 11자리 suffix match (OCR 한 자리 오인식 보완)
   const suffix = upc.slice(-11);
   p = inventory.find(x => x.barcode && x.barcode.endsWith(suffix));
-  return p || null;
+  if (p) return p;
+  // 5) 11자리 → 12자리: 12자리 바코드에서 한 자리가 누락된 경우 (OCR 누락 오인식)
+  if (upc.length === 11) {
+    for (const item of inventory) {
+      if (!item.barcode || item.barcode.length !== 12) continue;
+      for (let i = 0; i < 12; i++) {
+        if (item.barcode.slice(0, i) + item.barcode.slice(i + 1) === upc) return item;
+      }
+    }
+  }
+  return null;
 }
 
 // ── GTI Report Parser ──────────────────────────────────
