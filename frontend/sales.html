@@ -509,34 +509,41 @@ function switchTab(name) {
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 
-function _handleDrop(e) {
-  e.preventDefault();
-  dropZone.classList.remove('drag-over');
-  fileInput.style.pointerEvents = '';  // 복구
-  const dt = e.dataTransfer;
+function _extractAndHandle(dt) {
   if (dt.files && dt.files.length > 0) {
-    handleAnyFile(dt.files[0]);
-  } else if (dt.items) {
-    for (const item of dt.items) {
-      if (item.type.startsWith('image/')) {
-        const file = item.getAsFile();
-        if (file) { handleAnyFile(file); return; }
-      }
+    handleAnyFile(dt.files[0]); return;
+  }
+  for (const item of dt.items || []) {
+    if (item.type.startsWith('image/')) {
+      const f = item.getAsFile();
+      if (f) { handleAnyFile(f); return; }
     }
   }
 }
-
-// 드래그 진입 시 input의 pointer-events를 none으로 → div가 drop을 직접 받음
-document.addEventListener('dragenter', () => { fileInput.style.pointerEvents = 'none'; });
-document.addEventListener('dragleave', e => {
-  if (!e.relatedTarget) fileInput.style.pointerEvents = '';  // 창 밖으로 나갈 때 복구
-});
 
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
 dropZone.addEventListener('dragleave', e => {
   if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over');
 });
-dropZone.addEventListener('drop', _handleDrop);
+
+// fileInput에 직접 붙임: 파일 drop → stopPropagation(onchange가 처리), 비트맵 → 직접 처리
+fileInput.addEventListener('dragover', e => e.preventDefault());
+fileInput.addEventListener('drop', e => {
+  dropZone.classList.remove('drag-over');
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    e.stopPropagation(); // dropZone의 drop으로 버블 안 되게 (onchange가 처리)
+    return;
+  }
+  e.preventDefault();
+  _extractAndHandle(e.dataTransfer);
+});
+
+// dropZone div에도 붙임 (fileInput 바깥 영역 drop 시 폴백)
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  _extractAndHandle(e.dataTransfer);
+});
 
 // ── Ctrl+V 클립보드 이미지 붙여넣기 ───────────────────
 document.addEventListener('paste', e => {
