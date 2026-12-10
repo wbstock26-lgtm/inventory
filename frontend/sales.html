@@ -507,22 +507,36 @@ function switchTab(name) {
 
 // ── 통합 Drag & drop ───────────────────────────────────
 const dropZone = document.getElementById('dropZone');
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
-dropZone.addEventListener('drop', e => {
-  e.preventDefault(); dropZone.classList.remove('drag-over');
-  // 파일 드래그 우선, 없으면 비트맵 아이템(윈도우 캡처 도구 드래그) 처리
-  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-    handleAnyFile(e.dataTransfer.files[0]);
-  } else if (e.dataTransfer.items) {
-    for (const item of e.dataTransfer.items) {
+const fileInput = document.getElementById('fileInput');
+
+function _handleDrop(e) {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  fileInput.style.pointerEvents = '';  // 복구
+  const dt = e.dataTransfer;
+  if (dt.files && dt.files.length > 0) {
+    handleAnyFile(dt.files[0]);
+  } else if (dt.items) {
+    for (const item of dt.items) {
       if (item.type.startsWith('image/')) {
         const file = item.getAsFile();
-        if (file) { handleAnyFile(file); break; }
+        if (file) { handleAnyFile(file); return; }
       }
     }
   }
+}
+
+// 드래그 진입 시 input의 pointer-events를 none으로 → div가 drop을 직접 받음
+document.addEventListener('dragenter', () => { fileInput.style.pointerEvents = 'none'; });
+document.addEventListener('dragleave', e => {
+  if (!e.relatedTarget) fileInput.style.pointerEvents = '';  // 창 밖으로 나갈 때 복구
 });
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', e => {
+  if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over');
+});
+dropZone.addEventListener('drop', _handleDrop);
 
 // ── Ctrl+V 클립보드 이미지 붙여넣기 ───────────────────
 document.addEventListener('paste', e => {
