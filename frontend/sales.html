@@ -614,7 +614,7 @@ async function handleImageFile(file) {
     const form = new FormData();
     form.append('file', file);
 
-    const res = await fetch(`${API_BASE}/api/ocr/image`, { method: 'POST', body: form });
+    const res = await fetch(`${location.origin}/api/ocr/image`, { method: 'POST', body: form });
     bar.style.width = '90%';
 
     if (!res.ok) {
@@ -695,7 +695,7 @@ async function handlePdfFile(file) {
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       const form = new FormData();
       form.append('file', new File([blob], `page${pageNum}.png`, { type: 'image/png' }));
-      const resp = await fetch(`${API_BASE}/api/ocr/image?include_zero=true`, { method: 'POST', body: form });
+      const resp = await fetch(`${location.origin}/api/ocr/image?include_zero=true`, { method: 'POST', body: form });
       if (!resp.ok) throw new Error(await resp.text());
       const data = await resp.json();
 
