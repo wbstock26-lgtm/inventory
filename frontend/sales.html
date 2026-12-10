@@ -511,7 +511,31 @@ dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classL
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
 dropZone.addEventListener('drop', e => {
   e.preventDefault(); dropZone.classList.remove('drag-over');
-  handleAnyFile(e.dataTransfer.files[0]);
+  // 파일 드래그 우선, 없으면 비트맵 아이템(윈도우 캡처 도구 드래그) 처리
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    handleAnyFile(e.dataTransfer.files[0]);
+  } else if (e.dataTransfer.items) {
+    for (const item of e.dataTransfer.items) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) { handleAnyFile(file); break; }
+      }
+    }
+  }
+});
+
+// ── Ctrl+V 클립보드 이미지 붙여넣기 ───────────────────
+document.addEventListener('paste', e => {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      e.preventDefault();
+      const file = item.getAsFile();
+      if (file) handleAnyFile(file);
+      break;
+    }
+  }
 });
 
 function handleAnyFile(file) {
