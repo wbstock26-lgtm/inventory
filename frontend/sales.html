@@ -515,18 +515,12 @@ const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 
 if (dropZone && fileInput) {
-  // 시각 피드백: input 위에서 발생한 이벤트가 div로 버블링됨
-  dropZone.addEventListener('dragenter', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-  dropZone.addEventListener('dragleave', e => {
-    if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over');
-  });
+  let _handling = false;
 
-  // drop 핸들러를 input에 직접 연결 (OLE/네이티브 OS 드래그도 input overlay가 받음)
-  fileInput.addEventListener('drop', e => {
-    e.preventDefault();
+  function _doDrop(dt) {
+    if (_handling) return; _handling = true;
+    setTimeout(() => _handling = false, 100);
     dropZone.classList.remove('drag-over');
-    const dt = e.dataTransfer;
     if (dt.files && dt.files.length > 0) {
       handleAnyFile(dt.files[0]);
     } else {
@@ -537,6 +531,17 @@ if (dropZone && fileInput) {
         }
       }
     }
+  }
+
+  // dragenter/dragover/dragleave/drop을 fileInput과 dropZone 양쪽에 모두 등록
+  // (fileInput 버블링이 안 되는 환경에서도 동작)
+  [fileInput, dropZone].forEach(el => {
+    el.addEventListener('dragenter', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    el.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    el.addEventListener('dragleave', e => {
+      if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over');
+    });
+    el.addEventListener('drop', e => { e.preventDefault(); _doDrop(e.dataTransfer); });
   });
 }
 
