@@ -144,6 +144,26 @@ def _parse_rows(rows, include_zero: bool = False) -> List[OcrItem]:
         if qty > 20 and not include_zero:
             qty = 1
         items.append(OcrItem(upc=upc, name=name, qty=qty, amount=amount))
+
+    # 바코드 없이 수량+금액만 있는 부분행 (OCR 바코드 인식 실패)
+    for row in rows:
+        raw_line = " ".join(w["text"] for w in row)
+        line = _normalize(raw_line)
+        # 10자리 이상 숫자로 시작하면 이미 위에서 처리
+        if re.match(r'^[0-9OolIiSBZ]{10,13}', line):
+            continue
+        # "qty $amount" 또는 "qty amount" 형식
+        m = re.match(r'^(\d{1,4})\s+\$?([\d]+\.[\d]{2})\s*$', line)
+        if m:
+            qty = int(m.group(1))
+            if qty <= 0 or qty > 99:
+                continue
+            try:
+                amount = float(m.group(2))
+            except:
+                continue
+            items.append(OcrItem(upc="", name="(OCR 불가 — 바코드 입력)", qty=qty, amount=amount))
+
     return items
 
 
