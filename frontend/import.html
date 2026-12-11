@@ -1475,7 +1475,11 @@ async function confirmImport() {
     return;
   }
 
-  doImport(active);
+  doImport(active).catch(err => {
+    const btn = document.getElementById('importBtn');
+    if (btn) { btn.disabled = false; btn.textContent = '✅ 입고 확인'; }
+    showToast('❌ ' + (err.message || '알 수 없는 오류'), 'error');
+  });
 }
 
 async function doImport(active) {
@@ -1483,32 +1487,32 @@ async function doImport(active) {
   btn.disabled = true;
   btn.textContent = '⏳ 처리 중…';
 
-  // 건너뜀 항목 제외
-  const finalActive = active.filter(item => {
-    const i = parsedItems.indexOf(item);
-    return !_unmatchedSkipSet.has(i);
-  });
-
-  // 신규 등록 대상 수집 (매칭 없고 UPC 있는 항목 → 백엔드에서 자동 생성됨)
-  const newProductItems = finalActive
-    .filter(item => {
-      if (matchProduct(item).type !== 'none') return false;
+  try {
+    // 건너뜀 항목 제외
+    const finalActive = active.filter(item => {
       const i = parsedItems.indexOf(item);
-      const inp = document.getElementById('upc-inp-' + i);
-      const upc = (inp ? inp.value.trim().replace(/\D/g, '') : '') || item.upc || '';
-      return upc.length >= 8;
-    })
-    .map(item => {
-      const i = parsedItems.indexOf(item);
-      const inp = document.getElementById('upc-inp-' + i);
-      const upc = (inp ? inp.value.trim().replace(/\D/g, '') : '') || item.upc || '';
-      return { barcode: upc, name: item.desc, vendor: currentMeta.supplier, sku: item.sku || '', unit_price: item.unitPrice || 0 };
+      return !_unmatchedSkipSet.has(i);
     });
 
-  const totalQty = finalActive.reduce((s, p) => s + p.qty, 0);
-  const totalAmt = finalActive.reduce((s, p) => s + p.total, 0);
+    // 신규 등록 대상 수집 (매칭 없고 UPC 있는 항목 → 백엔드에서 자동 생성됨)
+    const newProductItems = finalActive
+      .filter(item => {
+        if (matchProduct(item).type !== 'none') return false;
+        const i = parsedItems.indexOf(item);
+        const inp = document.getElementById('upc-inp-' + i);
+        const upc = (inp ? inp.value.trim().replace(/\D/g, '') : '') || item.upc || '';
+        return upc.length >= 8;
+      })
+      .map(item => {
+        const i = parsedItems.indexOf(item);
+        const inp = document.getElementById('upc-inp-' + i);
+        const upc = (inp ? inp.value.trim().replace(/\D/g, '') : '') || item.upc || '';
+        return { barcode: upc, name: item.desc, vendor: currentMeta.supplier, sku: item.sku || '', unit_price: item.unitPrice || 0 };
+      });
 
-  try {
+    const totalQty = finalActive.reduce((s, p) => s + p.qty, 0);
+    const totalAmt = finalActive.reduce((s, p) => s + p.total, 0);
+
     // 1. 주문 생성
     const orderData = {
       supplier:      currentMeta.supplier,
