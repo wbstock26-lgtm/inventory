@@ -5,37 +5,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root {
-  --bg:#f0f2f5; --surface:#fff; --surface2:#f7f8fa; --border:#e4e7ec;
-  --fg:#111827; --fg2:#6b7280; --fg3:#9ca3af;
-  --accent:#2563eb; --accent-h:#1d4ed8; --accent-bg:#eff6ff;
-  --green:#16a34a; --green-bg:#f0fdf4;
-  --red:#dc2626; --red-bg:#fef2f2;
-  --orange:#ea580c; --orange-bg:#fff7ed;
-  --purple:#7c3aed; --purple-bg:#f5f3ff;
-  --shadow:0 1px 3px rgba(0,0,0,.08); --radius:8px;
+  --bg:#faf9f7; --surface:#fff; --surface2:#f5f2ee; --border:#ede9e3;
+  --fg:#1a1410; --fg2:#6b6560; --fg3:#9b9590;
+  --accent:#d4522a; --accent-h:#b8431e; --accent-bg:rgba(212,82,42,0.08);
+  --green:#1a7340; --green-bg:#f0faf4;
+  --red:#c0392b; --red-bg:#fef2f0;
+  --orange:#d4522a; --orange-bg:rgba(212,82,42,0.08);
+  --purple:#6d28d9; --purple-bg:#f5f3ff;
+  --shadow:0 1px 3px rgba(0,0,0,.06); --radius:8px;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg:#0f1117; --surface:#1a1d24; --surface2:#1f2330; --border:#2a2f3d;
-    --fg:#f1f3f9; --fg2:#8b90a0; --fg3:#4a5270;
-    --accent:#3b82f6; --accent-bg:#1e2a4a;
-    --green:#4ade80; --green-bg:#0a2010;
-    --red:#f87171; --red-bg:#2a0808;
-    --orange:#fb923c; --orange-bg:#1f0d00;
-    --purple:#a78bfa; --purple-bg:#1a1040;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg:#0f1117; --surface:#1a1d24; --surface2:#1f2330; --border:#2a2f3d;
-  --fg:#f1f3f9; --fg2:#8b90a0; --fg3:#4a5270;
-  --accent:#3b82f6; --accent-bg:#1e2a4a;
-  --green:#4ade80; --green-bg:#0a2010;
-  --red:#f87171; --red-bg:#2a0808;
-  --orange:#fb923c; --orange-bg:#1f0d00;
-  --purple:#a78bfa; --purple-bg:#1a1040;
-  color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Inter', sans-serif; font-size: 13px; background: var(--bg); color: var(--fg);
