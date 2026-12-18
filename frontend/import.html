@@ -963,8 +963,8 @@ function parseBDL(text) {
   const items = [];
   const lines = text.split('\n');
   for (const raw of lines) {
-    // Pattern: 6-digit item, 12-digit UPC, 7-digit SAP, description, qty_ordered, qty_confirmed, unit_price, extended
-    const m = raw.match(/(\d{6})\s+([\d]{12})\s+([\d]{7})\s+(.+?)\s+(\d+)\s+(\d+)\s+([\d.,]+)\s+([\d.,]+)\s*$/);
+    // Pattern: 6-digit item, 12/13-digit UPC, 7-digit SAP, description, qty_ordered, qty_confirmed, unit_price, extended
+    const m = raw.match(/(\d{6})\s+(\d{12,13})\s+(\d{7})\s+(.+?)\s+(\d+)\s+(\d+)\s+([\d.,]+)\s+([\d.,]+)\s*$/);
     if (!m) continue;
     const [, sku, upc, , desc, ordered, confirmed, unitPrice, total] = m;
     const qty = parseInt(confirmed);
