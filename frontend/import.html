@@ -935,7 +935,8 @@ function parseConnect(text) {
   const lines = text.split('\n');
   for (const raw of lines) {
     // Pattern: optional "CAN/BMC/etc", 6-digit SKU, ordered, shipped, CS, description, ...price series
-    const m = raw.match(/(?:CAN|BMC|OMC|KEG)?\s*(\d{4,6})\s+(\d+)\s+(\d+)\s+CS\s+(.+?)\s{2,}(\d+)\s+\d+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)\s*$/);
+    // 금액 컬럼은 천 단위 쉼표 포함 가능 (예: 1,339.65)
+    const m = raw.match(/(?:CAN|BMC|OMC|KEG)?\s*(\d{4,6})\s+(\d+)\s+(\d+)\s+CS\s+(.+?)\s{2,}(\d+)\s+\d+\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+([\d.,]+)\s*$/);
     if (!m) continue;
     const [, sku, ordered, shipped, desc, , total] = m;
     const qty = parseInt(shipped);
@@ -943,9 +944,9 @@ function parseConnect(text) {
 
     // Extract delivered unit price (5th number from end-ish)
     const nums = raw.trim().split(/\s+/);
-    const unitPrice = nums[nums.length - 2] ? parseFloat(nums[nums.length - 2]) : 0;
+    const unitPrice = nums[nums.length - 2] ? parseFloat(nums[nums.length - 2].replace(/,/g, '')) : 0;
 
-    items.push({ sku, upc: '', desc: cleanDesc(desc), qty, unitPrice, total: parseFloat(total), include: true });
+    items.push({ sku, upc: '', desc: cleanDesc(desc), qty, unitPrice, total: parseFloat(total.replace(/,/g, '')), include: true });
   }
   return { meta, items };
 }
