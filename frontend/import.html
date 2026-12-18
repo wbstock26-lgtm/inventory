@@ -964,12 +964,12 @@ function parseBDL(text) {
   const lines = text.split('\n');
   for (const raw of lines) {
     // Pattern: 6-digit item, 12-digit UPC, 7-digit SAP, description, qty_ordered, qty_confirmed, unit_price, extended
-    const m = raw.match(/(\d{6})\s+([\d]{12})\s+([\d]{7})\s+(.+?)\s+(\d+)\s+(\d+)\s+([\d.]+)\s+([\d.]+)\s*$/);
+    const m = raw.match(/(\d{6})\s+([\d]{12})\s+([\d]{7})\s+(.+?)\s+(\d+)\s+(\d+)\s+([\d.,]+)\s+([\d.,]+)\s*$/);
     if (!m) continue;
     const [, sku, upc, , desc, ordered, confirmed, unitPrice, total] = m;
     const qty = parseInt(confirmed);
     if (qty === 0) continue;
-    items.push({ sku, upc, desc: cleanDesc(desc), qty, unitPrice: parseFloat(unitPrice), total: parseFloat(total), include: true });
+    items.push({ sku, upc, desc: cleanDesc(desc), qty, unitPrice: parseFloat(unitPrice.replace(/,/g, '')), total: parseFloat(total.replace(/,/g, '')), include: true });
   }
   return { meta, items };
 }
@@ -986,10 +986,10 @@ function parseSleeman(text) {
   const items = [];
   const lines = text.split('\n');
   for (const raw of lines) {
-    const m = raw.match(/^\s+(\d{6})\s+(.+?)\s+(\d+)\s+Case\s+([\d.]+)\s+([\d.]+)\s*$/);
+    const m = raw.match(/^\s+(\d{6})\s+(.+?)\s+(\d+)\s+Case\s+([\d.,]+)\s+([\d.,]+)\s*$/);
     if (!m) continue;
     const [, sku, desc, qty, unitPrice, total] = m;
-    items.push({ sku, upc: '', desc: cleanDesc(desc), qty: parseInt(qty), unitPrice: parseFloat(unitPrice), total: parseFloat(total), include: true });
+    items.push({ sku, upc: '', desc: cleanDesc(desc), qty: parseInt(qty), unitPrice: parseFloat(unitPrice.replace(/,/g, '')), total: parseFloat(total.replace(/,/g, '')), include: true });
   }
   return { meta, items };
 }
