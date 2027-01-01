@@ -341,7 +341,7 @@ tbody tr:hover td { background: var(--bg); }
       </div>
       <div class="kpi-cell" onclick="showDroppedModal()" style="cursor:pointer">
         <div class="kpi-num red" id="kpi2">–</div>
-        <div class="kpi-title">재고 고갈 품목<br><span style="font-size:10px;color:var(--fg3)">이번 달 판매 후 2개↓</span></div>
+        <div class="kpi-title">재고 고갈 품목<br><span id="kpi2Sub" style="font-size:10px;color:var(--fg3)">월 판매 후 2개↓</span></div>
       </div>
       <div class="kpi-cell">
         <div class="kpi-num" id="kpi3">–</div>
@@ -463,7 +463,15 @@ function localYM(dateStr) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 }
 
-// 발주의 실제 월 — delivery_date > order_date > created_at 순 우선
+// 이동의 실제 월 — 판매/파손은 입력일이 아니라 판매일(order_no) 기준
+function movYM(m) {
+  if ((m.type === 'out' || m.type === 'broken') && /^\d{4}-\d{2}/.test(m.order_no || '')) {
+    return m.order_no.slice(0, 7);
+  }
+  return localYM(m.created_at);
+}
+
+// 발주의 실제 월 —delivery_date > order_date > created_at 순 우선
 // Handles: "2026/11/25", "2026-11-25", "01-Dec-2026", "30-NOV-26"
 const _monMap = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 function orderYM(o) {
@@ -529,10 +537,10 @@ function renderKpi() {
   const inCount   = allMovements.filter(m => m.type === 'in').length;
   const outCount  = allMovements.filter(m => m.type === 'out').length;
 
-  // 이번 달 판매 후 현재 재고 2개 이하인 제품 수
-  const now0 = new Date();
-  const thisMonth = `${now0.getFullYear()}-${String(now0.getMonth()+1).padStart(2,'0')}`;
-  const droppedCount = getDroppedRows(thisMonth).length;
+  // 선택한 월에 판매 후 월말 재고 2개 이하인 제품 수
+  const droppedCount = getDroppedRows(selectedMonth).length;
+  const droppedSub = document.getElementById('kpi2Sub');
+  if (droppedSub) droppedSub.textContent = `${+selectedMonth.slice(5)}월 판매 후 2개↓`;
 
   document.getElementById('kpi1').textContent = filteredProducts.length;
   document.getElementById('kpi2').textContent = droppedCount;
@@ -547,20 +555,25 @@ function renderKpi() {
   document.getElementById('sb-sales').textContent    = outCount;
 }
 
-// 이번 달 판매가 있고 현재 재고 2개 이하인 제품 (적은 순)
+// 해당 월에 판매가 있고 월말 재고 2개 이하인 제품 (적은 순)
 function getDroppedRows(ym) {
-  const sold = new Set(), peak = {};
+  const sold = new Set(), peak = {}, later = {};
   allMovements.forEach(m => {
-    const d = m.order_no || (m.created_at ? m.created_at.slice(0,10) : '');
-    if (m.type === 'out' && d.startsWith(ym)) sold.add(m.product_id);
-    if (localYM(m.created_at) === ym) {
+    const mym = movYM(m);
+    if (mym === ym) {
+      if (m.type === 'out') sold.add(m.product_id);
       peak[m.product_id] = Math.max(peak[m.product_id] || 0, m.stock_before, m.stock_after);
+    } else if (mym > ym) {
+      // 이후 월의 증감분 — 현재 재고에서 빼면 월말 재고
+      const delta = (m.type === 'out' || m.type === 'broken') ? -m.quantity : m.quantity;
+      later[m.product_id] = (later[m.product_id] || 0) + delta;
     }
   });
   return filteredProducts
-    .filter(p => p.stock <= 2 && sold.has(p.id))
-    .map(p => ({ ...p, peak: peak[p.id] }))
-    .sort((a, b) => a.stock - b.stock || (b.peak || 0) - (a.peak || 0));
+    .filter(p => sold.has(p.id))
+    .map(p => ({ ...p, endStock: p.stock - (later[p.id] || 0), peak: peak[p.id] }))
+    .filter(p => p.endStock <= 2)
+    .sort((a, b) => a.endStock - b.endStock || (b.peak || 0) - (a.peak || 0));
 }
 
 // ── Low stock modal ────────────────────────────────────
@@ -614,23 +627,21 @@ async function showLowStockModal() {
   });
 }
 
-// ── Dropped stock modal (이번 달 판매 후 2개↓) ─────────
+// ── Dropped stock modal (선택 월 판매 후 2개↓) ─────────
 function showDroppedModal() {
-  const now0 = new Date();
-  const thisMonth = `${now0.getFullYear()}-${String(now0.getMonth()+1).padStart(2,'0')}`;
-
   document.getElementById('monthModal').classList.add('open');
-  document.getElementById('modalTitle').textContent = `재고 고갈 품목 — ${thisMonth} (판매 후 2개↓)`;
+  document.getElementById('modalTitle').textContent = `재고 고갈 품목 — ${selectedMonth} (판매 후 2개↓)`;
   document.getElementById('modalEditBar').style.display = 'none';
 
-  const rows = getDroppedRows(thisMonth);
+  const rows = getDroppedRows(selectedMonth);
 
   document.getElementById('modalCnt').textContent = rows.length + '개';
   document.getElementById('modalAmt').textContent = '';
   document.getElementById('modalHead').innerHTML = `<tr>
     <th style="text-align:left">제품명</th>
+    <th style="text-align:right;width:70px">월말 재고</th>
     <th style="text-align:right;width:70px">현재 재고</th>
-    <th style="text-align:right;width:70px">이번 달 최고</th>
+    <th style="text-align:right;width:70px">월 최고</th>
   </tr>`;
 
   const tbody = document.getElementById('modalBody');
@@ -641,7 +652,8 @@ function showDroppedModal() {
     tr.title = '재고 현황에서 보기';
     tr.innerHTML = `
       <td>${p.name}</td>
-      <td style="text-align:right;color:${p.stock <= 0 ? '#ef4444' : 'var(--orange)'};font-weight:600">${p.stock}</td>
+      <td style="text-align:right;color:${p.endStock <= 0 ? '#ef4444' : 'var(--orange)'};font-weight:600">${p.endStock}</td>
+      <td style="text-align:right">${p.stock}</td>
       <td style="text-align:right;color:var(--fg2)">${p.peak ?? '–'}</td>
     `;
     tr.addEventListener('click', () => {
@@ -891,8 +903,7 @@ function getMonthlyAmounts() {
     months[key] = { in: 0, out: 0 };
   }
   allMovements.forEach(m => {
-    const d = new Date(m.created_at);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const key = movYM(m);
     if (months[key] !== undefined) {
       const cost = m.unit_cost || costMap[m.product_id] || 0;
       const amt  = m.quantity * cost;
@@ -1103,9 +1114,9 @@ function renderAnnualChart() {
 
   // 데이터가 있는 연도 목록
   const yearSet = new Set();
-  allMovements.forEach(m => yearSet.add(new Date(m.created_at).getFullYear()));
+  allMovements.forEach(m => yearSet.add(+movYM(m).slice(0, 4)));
+  yearSet.add(new Date().getFullYear());
   const years = [...yearSet].sort();
-  if (!years.length) years.push(new Date().getFullYear());
 
   if (!_selectedYear || !years.includes(_selectedYear)) _selectedYear = years[years.length - 1];
 
@@ -1135,9 +1146,9 @@ function renderAnnualChart() {
   // 매출: movements out + priceMap 기준
   allMovements.forEach(m => {
     if (m.type !== 'out') return;
-    const d = new Date(m.created_at);
-    if (d.getFullYear() !== _selectedYear) return;
-    outData[d.getMonth()] += m.quantity * (m.unit_cost || priceMap[m.product_id] || 0);
+    const [y, mon] = movYM(m).split('-').map(Number);
+    if (y !== _selectedYear) return;
+    outData[mon - 1] +=m.quantity * (m.unit_cost || priceMap[m.product_id] || 0);
   });
 
   const labels = MONTHS.map(m => m + '월');
@@ -1505,6 +1516,7 @@ function renderMonthTabs() {
 
 function selectMonth(m) {
   selectedMonth = m;
+  renderKpi();
   renderMonthTabs();
   renderMonthInChart();
   renderMonthOutChart();
